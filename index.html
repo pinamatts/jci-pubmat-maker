@@ -220,7 +220,7 @@ dialog#peek .actions{justify-content:center}
       <div class="actions" style="margin:0;align-items:center"><button type="button" id="prevP">◀ Previous</button><button type="button" id="nextP">Next ▶</button><span class="count" id="setCount" aria-live="polite"></span></div>
       <div class="photos" id="setList"></div>
       <div class="row">
-        <label>Zoom <small>for the photo in the preview</small><input type="range" id="setZ" min="100" max="250" value="100"></label>
+        <label>Zoom <small>slide left of the start to fit a wide group in, so nobody at the ends is cut off</small><input type="range" id="setZ" min="55" max="250" value="100"></label>
         <label>Up / down<input type="range" id="setFy" min="0" max="100" value="40"></label>
       </div>
       <label>Area pill <small>the white outline label, bottom left; clear it to hide</small><input type="text" name="pill" maxlength="34" list="areas"></label>
@@ -370,6 +370,6 @@ dialog#peek .actions{justify-content:center}
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="app.js?v=notice1"></script>
+<script src="app.js?v=notice2"></script>
 </body>
 </html>

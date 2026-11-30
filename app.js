@@ -547,7 +547,25 @@ function renderBodm(T) {
 function renderPhoto(i) {
   const ph = images.set[i], PH = FOOT_Y;
   ctx.fillStyle = '#0b1a3a'; ctx.fillRect(0, 0, W, PH);
-  if (ph) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, PH); ctx.clip(); cover(ph.img, 0, 0, W, PH, .5, ph.fy / 100, ph.z / 100); ctx.restore(); }
+  if (ph) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, PH); ctx.clip();
+    if (ph.z < 100) { // zoomed out to show the whole group: a blurred, darker copy fills the gaps
+      ctx.filter = 'blur(30px)'; cover(ph.img, -60, -60, W + 120, PH + 120, .5, .5, 1); ctx.filter = 'none';
+      ctx.fillStyle = 'rgba(6,18,46,.35)'; ctx.fillRect(0, 0, W, PH);
+      // the photo itself, with its edges feathered into the blur
+      const iw = ph.img.naturalWidth || ph.img.width, ih = ph.img.naturalHeight || ph.img.height, k = Math.max(W / iw, PH / ih) * ph.z / 100;
+      const dw = iw * k, dh = ih * k, dx = (W - dw) / 2, dy = (PH - dh) * ph.fy / 100;
+      const oc = document.createElement('canvas'); oc.width = W; oc.height = PH; const o = oc.getContext('2d'); o.imageSmoothingQuality = 'high';
+      o.drawImage(ph.img, dx, dy, dw, dh); o.globalCompositeOperation = 'destination-in';
+      const fv = Math.min(80, dh * .1), fh = Math.min(80, dw * .1);
+      const mv = o.createLinearGradient(0, dy, 0, dy + dh);
+      mv.addColorStop(0, dy > 0 ? 'rgba(0,0,0,0)' : '#000'); mv.addColorStop(fv / dh, '#000'); mv.addColorStop(1 - fv / dh, '#000'); mv.addColorStop(1, dy + dh < PH ? 'rgba(0,0,0,0)' : '#000');
+      o.fillStyle = mv; o.fillRect(0, 0, W, PH);
+      if (dw < W) { const mh = o.createLinearGradient(dx, 0, dx + dw, 0); mh.addColorStop(0, 'rgba(0,0,0,0)'); mh.addColorStop(fh / dw, '#000'); mh.addColorStop(1 - fh / dw, '#000'); mh.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = mh; o.fillRect(0, 0, W, PH); }
+      ctx.drawImage(oc, 0, 0);
+    } else cover(ph.img, 0, 0, W, PH, .5, ph.fy / 100, ph.z / 100);
+    ctx.restore();
+  }
   else placeholder(0, 0, W, PH, 'Add your project photos');
   // JCI-blue glow down the left edge, a soft top for the logos, a soft bottom for the pill
   let g = ctx.createLinearGradient(0, 0, 360, 0);
@@ -1437,7 +1455,7 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classLis
 (async () => {
   try { await Promise.all([500, 600, 700, 800, 400].map(w => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`))); } catch {}
   [assets.stripNavy, assets.stripWhite, assets.footer, assets.frameTop, assets.frameBot] = await Promise.all(
-    ['assets/logo-lineup-2027-navy.png', 'assets/logo-lineup-2027-white.png', 'assets/partner-footer.png?v=74ae247b', 'assets/frame-top-white.png', 'assets/frame-bottom-white.png'].map(s => loadImg(s).catch(() => null)));
+    ['assets/logo-lineup-2027-navy.png', 'assets/logo-lineup-2027-white.png', 'assets/partner-footer.png?v=d4052313', 'assets/frame-top-white.png', 'assets/frame-bottom-white.png'].map(s => loadImg(s).catch(() => null)));
   await Promise.all(roster.map(loadFace));
   drawRoster();
   // ?type=done opens on "Project done" (the photo set), ?type=recap on the single recap card, ?type=bodm on the BOD meeting attendance
