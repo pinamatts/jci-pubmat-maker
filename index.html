@@ -31,7 +31,7 @@ fieldset{margin:0;border:1px solid var(--line);background:var(--panel);border-ra
 legend{font-weight:800;padding:0 6px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--teal)}
 label{display:grid;gap:6px;font-weight:600;font-size:14px;color:#d5def0}
 label small{font-weight:500;color:var(--mute)}
-input[type=text],input[type=date],input[type=time],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0f1936;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input[type=text],input[type=url],input[type=date],input[type=time],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0f1936;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
 textarea{min-height:220px;resize:vertical;line-height:1.5}
 input[type=range]{width:100%}
 .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
@@ -91,6 +91,15 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .starts button{padding:8px 12px;min-height:40px;font-size:14px;border-radius:999px}
 .intro-s{display:none}
 /* phone: a bar that keeps the pubmat and Download in reach while you fill in the form */
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.icons label{display:block;cursor:pointer}
+.icons input{position:absolute;opacity:0}
+.icons span{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid var(--line);border-radius:12px;padding:10px 4px 8px;background:var(--panel2);text-align:center}
+.icons svg{width:30px;height:30px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icons i.no{font-style:normal;font-size:24px;line-height:30px;color:var(--mute)}
+.icons small{font-size:11.5px;color:var(--mute);font-weight:600}
+.icons input:checked+span{border-color:var(--yellow);background:#1d2f5e}
+.icons input:focus-visible+span{outline:3px solid var(--yellow);outline-offset:2px}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(13,21,48,.97);border-top:1px solid var(--line)}
 .dock #dockPeek{padding:4px 12px 4px 4px;gap:10px;font-size:14px}
 .dock canvas{width:44px;height:55px;border-radius:5px;background:#fff;display:block}
@@ -115,7 +124,7 @@ dialog#peek .actions{justify-content:center}
 <header>
   <h1>JCI Cebu Pubmat Maker</h1>
   <p class="intro-s">Fill in the form and download a pubmat in our 79th-year style. The logos and partner footer are built in.</p>
-  <p class="intro-l">Make an <strong>announcement</strong> before your project, a <strong>project done</strong> photo set after it (every photo framed the same, posted as one album), a single <strong>recap card</strong>, or the <strong>BOD meeting attendance</strong> for the GC. Fill in the form and download a pubmat in our 79th-year style. The 2027 logo line-up, the partner footer and our 79th-year theme, <strong>SALAMAT: Gratitude in Motion</strong>, are built in.</p>
+  <p class="intro-l">Make an <strong>announcement</strong> before your project, a <strong>notice or reminder</strong> for the board or the members (no photo needed), a <strong>project done</strong> photo set after it (every photo framed the same, posted as one album), a single <strong>recap card</strong>, or the <strong>BOD meeting attendance</strong> for the GC. Fill in the form and download a pubmat in our 79th-year style. The 2027 logo line-up, the partner footer and our 79th-year theme, <strong>SALAMAT: Gratitude in Motion</strong>, are built in.</p>
   <p><a href="logos.html" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none">🎨 Need a logo for slides? Download the official 2027 logos →</a></p>
   <p><a href="induction.html" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;background:#c9ab4f;border:1px solid #c9ab4f;color:#1a1503;font-weight:800;text-decoration:none">✨ Posting about the 79th Induction? Use the induction maker →</a></p>
 </header>
@@ -138,6 +147,7 @@ dialog#peek .actions{justify-content:center}
         <label><input type="radio" name="mode" value="announce"><span><b>📣 Announcement</b><small>before the project: date, time, venue, outfit</small></span></label>
         <label><input type="radio" name="mode" value="photos"><span><b>✅ Project done</b><small>post-op: every project photo in the same frame, posted together as one album</small></span></label>
         <label><input type="radio" name="mode" value="recap"><span><b>🏁 Recap card</b><small>one designed card: the group photo, “successfully implemented”, thank-you logos</small></span></label>
+        <label><input type="radio" name="mode" value="notice"><span><b>📌 Notice / reminder</b><small>a reminder for the board or members: photo shoot, dues, a form, a deadline; no photo needed</small></span></label>
         <label><input type="radio" name="mode" value="bodm"><span><b>🗓️ BOD meeting attendance</b><small>tick who is coming; the pubmat sorts everyone for the GC</small></span></label>
       </div>
       <p class="note" style="margin:0">The form opens with an example so you can see how it looks. Tap <b>Start blank</b> to clear it and type your own.</p>
@@ -154,6 +164,32 @@ dialog#peek .actions{justify-content:center}
         <label>Year line<input type="text" name="mYear" maxlength="24"></label>
       </div>
       <label>Meeting name <small>shown in colour</small><input type="text" name="mTitle" maxlength="40"></label>
+    </fieldset>
+
+    <fieldset data-only="notice">
+      <legend>Notice</legend>
+      <div><div style="font-weight:600;font-size:14px;color:#d5def0;margin-bottom:6px">Quick start <small style="font-weight:500;color:var(--mute)">fills in the wording; add the date and details yourself</small></div>
+        <div class="starts" id="nStarts">
+          <button type="button" data-start="photo">Photo shoot</button>
+          <button type="button" data-start="dues">Dues</button>
+          <button type="button" data-start="form">Fill out a form</button>
+          <button type="button" data-start="submit">Submit a report</button>
+          <button type="button" data-start="attire">Dress code</button>
+          <button type="button" data-start="calling">Calling all members</button>
+        </div></div>
+      <div class="row">
+        <label>Who it's for <small>the line above the question</small><input type="text" name="nAud" maxlength="34" list="auds"></label>
+        <label>Corner label <small>top right; clear it to hide</small><input type="text" name="chip" maxlength="22" list="chips"></label>
+      </div>
+      <datalist id="auds"><option value="Board of Directors"><option value="All members"><option value="Executive Committee"><option value="Project chairs"><option value="Officers"><option value="New members"><option value="Past presidents"></datalist>
+      <datalist id="chips"><option value="Reminder"><option value="Action needed"><option value="Deadline"><option value="Announcement"><option value="Dress code"><option value="Save the date"></datalist>
+      <div><div style="font-weight:600;font-size:14px;color:#d5def0;margin-bottom:6px">Icon</div><div class="icons" id="iconPick" role="radiogroup" aria-label="Icon"></div></div>
+      <label>First line <small>e.g. Have you taken your</small><input type="text" name="nQ1" maxlength="34"></label>
+      <label>Big word <small>shown huge and in colour; keep it to one or two words</small><input type="text" name="nBig" maxlength="16"></label>
+      <label>Last line <small>e.g. photo shoot?; leave empty to hide</small><input type="text" name="nQ2" maxlength="28"></label>
+      <label>What to do <small>the dark button-shaped line; leave empty to hide</small><input type="text" name="nCta" maxlength="60"></label>
+      <label>Short note <small>one or two sentences; leave empty to hide</small><textarea name="lead" rows="2" style="min-height:70px" maxlength="150"></textarea></label>
+      <label>Points <small>up to 4, one per line (what to bring, how to book); leave empty to hide</small><textarea name="pts" rows="4" style="min-height:110px" maxlength="240"></textarea></label>
     </fieldset>
 
     <fieldset data-only="announce recap">
@@ -203,7 +239,7 @@ dialog#peek .actions{justify-content:center}
       </div>
     </fieldset>
 
-    <fieldset data-only="announce recap bodm">
+    <fieldset data-only="announce recap bodm notice">
       <legend>Colour</legend>
       <div class="themes" id="themes"></div>
     </fieldset>
@@ -212,13 +248,33 @@ dialog#peek .actions{justify-content:center}
       <legend>When and where</legend>
       <div class="row">
         <label>Date<input type="date" name="date"></label>
-        <label data-only="announce bodm">Starts<input type="time" name="t1"></label>
-        <label data-only="announce">Ends<input type="time" name="t2"></label>
+        <label data-only="announce bodm notice">Starts<input type="time" name="t1"></label>
+        <label data-only="announce notice">Ends<input type="time" name="t2"></label>
       </div>
+      <label data-only="notice">Word above the date <small>e.g. Deadline, Until, Date, Schedule</small><input type="text" name="nWhen" maxlength="18" list="whens"></label>
+      <datalist id="whens"><option value="Deadline"><option value="Until"><option value="Date"><option value="Schedule"><option value="On or before"></datalist>
       <label>Venue<input type="text" name="venue" maxlength="60"></label>
       <label>Area or city<input type="text" name="area" maxlength="60"></label>
       <label data-only="announce">Meeting place <small>where the team meets before going; leave empty to hide</small><input type="text" name="meet" maxlength="60"></label>
       <label data-only="announce">Outfit <small>leave empty to hide</small><input type="text" name="outfit" maxlength="34"></label>
+    </fieldset>
+
+    <fieldset data-only="notice">
+      <legend>Link and QR code</legend>
+      <label>Link <small>a form, a booking page, a payment link</small><input type="url" name="nLink" maxlength="300" inputmode="url" placeholder="https://"></label>
+      <label>Words under the QR<input type="text" name="nQrLab" maxlength="24"></label>
+      <p class="note" id="qrNote" style="margin:0" aria-live="polite"></p>
+    </fieldset>
+
+    <fieldset data-only="notice">
+      <legend>Photo <small style="text-transform:none;letter-spacing:0;color:var(--mute);font-weight:500">optional</small></legend>
+      <p class="note" style="margin:0">Without a photo, the icon fills the empty corner. Add one (say, last year's shoot) and it runs across the bottom.</p>
+      <div class="file"><label>Photo<input type="file" id="nPhotoIn" accept="image/*"></label><button type="button" id="nPhotoOff">Remove photo</button></div>
+      <div class="row">
+        <label>Zoom<input type="range" name="nz" min="100" max="250"></label>
+        <label>Left / right<input type="range" name="nx" min="0" max="100"></label>
+        <label>Up / down<input type="range" name="ny" min="0" max="100"></label>
+      </div>
     </fieldset>
 
     <fieldset data-only="bodm">
@@ -285,7 +341,7 @@ dialog#peek .actions{justify-content:center}
     </fieldset>
 
     <fieldset>
-      <legend><span data-only="announce recap bodm">Closing line</span><span data-only="photos">Thank-you line <small>for the caption</small></span></legend>
+      <legend><span data-only="announce recap bodm notice">Closing line</span><span data-only="photos">Thank-you line <small>for the caption</small></span></legend>
       <div class="row">
         <label>Text<input type="text" name="band" maxlength="30"></label>
         <label>Words in colour<input type="text" name="bandHi" maxlength="20"></label>
@@ -297,7 +353,7 @@ dialog#peek .actions{justify-content:center}
 
     <fieldset>
       <legend>Caption</legend>
-      <label><span data-only="announce recap photos">Ready to paste <small>written from the form; you can edit it</small></span><span data-only="bodm">Attendance list for the GC <small>paste it with the pubmat; it updates as you tick</small></span><textarea id="cap"></textarea></label>
+      <label><span data-only="announce recap photos notice">Ready to paste <small>written from the form; you can edit it</small></span><span data-only="bodm">Attendance list for the GC <small>paste it with the pubmat; it updates as you tick</small></span><textarea id="cap"></textarea></label>
     </fieldset>
 
   </form>
@@ -313,6 +369,7 @@ dialog#peek .actions{justify-content:center}
   <div class="actions"><button type="button" class="primary" id="peekDl">⬇ Download</button><button type="button" id="peekClose">Back to the form</button></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=6b05aa75"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="app.js?v=notice1"></script>
 </body>
 </html>

@@ -68,7 +68,7 @@ const PARTNER_LOGOS = [
   ['sandoni.png', 'Sandoni'], ['djryss.png', 'DJ Ryss'], ['dgx.png', 'DGX Embroidery King'], ['jsu.png', 'JSU Financial Advisory Service'], ['5ft.png', '5ft Cebu'],
 ];
 let state = { ...EXAMPLE };
-const images = { hero: null, rec: null, logos: [], photos: [], set: [] }; // set: the project-done photo set [{img, fy, z}]
+const images = { hero: null, rec: null, logos: [], photos: [], set: [], nphoto: null }; // set: the project-done photo set [{img, fy, z}]
 let sel = 0; // which photo of the set is in the preview // logos: [{src, draw}], photos: [{src, img}]
 const assets = {};
 let captionEdited = false;
@@ -738,6 +738,254 @@ function renderPoster(T) {
   drawBandAndFooter(T);
 }
 
+/* ---------- Notice / reminder: a text-led call to the board or the members, no photo needed.
+   Modelled on the 79th BOD "Have you taken your induction photo shoot?" post (Glenn, Nov 2026):
+   audience line, a three-part question with one big word, a call-to-action pill, the details,
+   and a closing line. Icons are Tabler (MIT), drawn as strokes. ---------- */
+const ICONS = {
+  camera: 'M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2 M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0',
+  calendar: 'M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z M16 3l0 4 M8 3l0 4 M4 11l16 0 M8 15h2v2h-2z',
+  form: 'M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2 M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z M9 14l2 2l4 -4',
+  cash: 'M7 9m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z M14 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M17 9v-2a2 2 0 0 0 -2 -2h-10a2 2 0 0 0 -2 2v6a2 2 0 0 0 2 2h2',
+  shirt: 'M15 4l6 2v5h-3v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-8h-3v-5l6 -2a3 3 0 0 0 6 0',
+  megaphone: 'M18 8a3 3 0 0 1 0 6 M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5 M12 8h0l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8',
+  clock: 'M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 7v5l3 3',
+  upload: 'M14 3v4a1 1 0 0 0 1 1h4 M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z M12 11v6 M9.5 13.5l2.5 -2.5l2.5 2.5',
+  people: 'M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2 M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85',
+  badge: 'M7 12h3v4h-3z M10 6h-6a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1 -1v-12a1 1 0 0 0 -1 -1h-6 M10 3m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z M14 16h2 M14 12h4',
+  checklist: 'M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8 M14 19l2 2l4 -4 M9 8h4 M9 12h2',
+  alert: 'M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 8v4 M12 16h.01',
+  pin: 'M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z',
+};
+const ICON_NAMES = [['camera', 'Photo shoot'], ['calendar', 'Date'], ['form', 'Form'], ['cash', 'Payment'], ['shirt', 'Outfit'], ['megaphone', 'Announcement'],
+  ['clock', 'Deadline'], ['upload', 'Submit'], ['people', 'Members'], ['badge', 'ID'], ['checklist', 'Checklist'], ['alert', 'Important'], ['none', 'No icon']];
+const ICON_P = {};
+const iconPath = k => ICONS[k] ? (ICON_P[k] ||= new Path2D(ICONS[k])) : null;
+function drawIcon(k, x, y, size, col, lw = 2) {
+  const p = iconPath(k); if (!p) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(size / 24, size / 24);
+  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.restore();
+}
+const FI = (w, s) => { ctx.font = `italic ${w} ${s}px "Plus Jakarta Sans", system-ui, sans-serif`; };
+
+const NOTICE_BASE = {
+  mode: 'notice', ...STATS0, theme: 'sky', chip: 'Reminder', nAud: 'Board of Directors', nIcon: 'camera',
+  nQ1: '', nBig: '', nQ2: '', nCta: '', lead: '', pts: '', nWhen: 'Deadline',
+  date: '', t1: '', t2: '', venue: '', area: '', nLink: '', nQrLab: 'Scan to open',
+  nz: 100, nx: 50, ny: 40, band: '', bandHi: '', hashtag: '',
+};
+// The example is Glenn's own post (79th BOD GC), so the wording is real; it has no date on purpose.
+const NOTICE_EXAMPLE = { ...NOTICE_BASE, nQ1: 'Have you taken your', nBig: 'Induction', nQ2: 'photo shoot?', nCta: 'Please schedule your photo shoot!', band: "Let's get you", bandHi: 'in the frame!' };
+const NOTICE_BLANK = { ...NOTICE_BASE, chip: 'Reminder', nQ1: 'A short line', nBig: 'Big word', nQ2: 'and the rest', nCta: 'What you want them to do', band: 'SALAMAT,', bandHi: 'see you!' };
+// Quick starts: wording only, never dates, amounts or names
+const NOTICE_STARTS = {
+  photo:    { nAud: 'Board of Directors', nIcon: 'camera', chip: 'Reminder', nQ1: 'Have you taken your', nBig: 'Induction', nQ2: 'photo shoot?', nCta: 'Please schedule your photo shoot!', nWhen: 'Until', nQrLab: 'Scan to book', band: "Let's get you", bandHi: 'in the frame!' },
+  dues:     { nAud: 'All members', nIcon: 'cash', chip: 'Reminder', nQ1: 'Have you settled your', nBig: 'Dues', nQ2: 'for this year?', nCta: 'Please settle on or before the deadline', nWhen: 'Deadline', nQrLab: 'Scan to pay', band: 'SALAMAT for', bandHi: 'your support!' },
+  form:     { nIcon: 'form', chip: 'Action needed', nQ1: 'Please fill out the', nBig: 'Form', nQ2: 'as soon as you can', nCta: 'Tap the link or scan the QR', nWhen: 'Deadline', nQrLab: 'Scan to open the form', band: 'SALAMAT', bandHi: 'for your time!' },
+  submit:   { nIcon: 'upload', chip: 'Deadline', nQ1: "Don't forget to submit your", nBig: 'Report', nQ2: 'on time', nCta: 'Send it to the secretariat', nWhen: 'Deadline', nQrLab: 'Scan to upload', band: 'SALAMAT,', bandHi: 'Champion!' },
+  attire:   { nIcon: 'shirt', chip: 'Dress code', nQ1: 'What to wear to the', nBig: 'Meeting', nQ2: '', nCta: 'Please come in the right attire', nWhen: 'Date', band: 'See you', bandHi: 'there!' },
+  calling:  { nAud: 'All members', nIcon: 'megaphone', chip: 'Announcement', nQ1: 'Calling all', nBig: 'Members', nQ2: '', nCta: 'Read the details below', nWhen: 'Date', band: 'SALAMAT,', bandHi: 'see you!' },
+};
+
+let qrLib = null; // qrcode-generator, loaded from cdnjs only when a link is typed
+function noticeQR() {
+  const url = (state.nLink || '').trim(); if (!url || !window.qrcode) return null;
+  if (qrLib && qrLib.url === url) return qrLib.m;
+  let m = null; try { const q = window.qrcode(0, 'Q'); q.addData(url); q.make(); m = { n: q.getModuleCount(), dark: (r, c) => q.isDark(r, c) }; } catch {}
+  qrLib = { url, m }; return m;
+}
+function drawQRAt(m, x, y, size) { // whole-pixel modules on a white tile, so phones can read it
+  const quiet = 3, cells = m.n + quiet * 2, px = Math.floor(size / cells), full = px * cells;
+  const X = Math.round(x + (size - full) / 2), Y = Math.round(y + (size - full) / 2);
+  ctx.fillStyle = '#fff'; ctx.fillRect(X, Y, full, full); ctx.fillStyle = '#000';
+  for (let r = 0; r < m.n; r++) for (let c = 0; c < m.n; c++) if (m.dark(r, c)) ctx.fillRect(X + (c + quiet) * px, Y + (r + quiet) * px, px, px);
+}
+
+function fitSize(t, max, maxW, setter, tr = 0) { let s = max; setter(s); while (s > 20 && tw(t, tr * s) > maxW) { s -= 2; setter(s); } return s; }
+
+function noticeCard(T, x, y, w, k, draw) { // the white card: when, where, points, QR
+  const d = fmtDate(state.date), t = fmtTime(state.t1, state.t2), v = (state.venue || '').trim(), a = (state.area || '').trim();
+  const pts = String(state.pts || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 4);
+  const qr = noticeQR(), qs = qr ? Math.round(196 * Math.max(k, .85)) : 0;
+  if (!(d || t || v || a || pts.length || qr)) return 0;
+  const pad = 30 * k, ix = x + pad, iw = w - pad * 2 - (qr ? qs + 28 : 0), tx = ix + 50 * k, tW = iw - 50 * k;
+  const acc = T.dark ? '#1F4789' : T.accent, rows = [];
+  if (d || t) {
+    const lab = (state.nWhen || '').toUpperCase().trim();
+    rows.push(['ico', 'calendar']); if (lab) rows.push(['lab', lab, 22 * k]);
+    if (d) { F(800, 28 * k); wrap(d, tW, -.3).forEach(l => rows.push(['d', l, 36 * k])); }
+    if (t) rows.push(['t', t, 32 * k]);
+  }
+  if (v || a) {
+    if (rows.length) rows.push(['gap', '', 16 * k]);
+    rows.push(['ico', 'pin']);
+    if (v) { F(700, 23 * k); wrap(v, tW).slice(0, 2).forEach(l => rows.push(['v', l, 31 * k])); }
+    if (a) { F(500, 21 * k); wrap(a, tW).slice(0, 2).forEach(l => rows.push(['a', l, 29 * k])); }
+  }
+  if (pts.length) {
+    if (rows.length) rows.push(['gap', '', 16 * k]);
+    for (const p of pts) { F(600, 23 * k); wrap(p, tW).slice(0, 2).forEach((l, i) => rows.push([i ? 'p2' : 'p', l, 31 * k])); rows.push(['gap', '', 6 * k]); }
+  }
+  const textH = rows.reduce((s, r) => s + (r[2] || 0), 0), qrH = qr ? qs + 34 : 0;
+  const h = Math.max(textH, qrH) + pad * 2 - 4;
+  if (!draw) return h;
+  ctx.save(); ctx.shadowColor = 'rgba(10,30,70,.22)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20; ctx.fillStyle = '#fff'; rr(x, y, w, h, 24 * k); ctx.fill(); ctx.restore();
+  ctx.save(); rr(x, y, w, h, 24 * k); ctx.clip(); ctx.fillStyle = T.col[1]; ctx.fillRect(x, y, 10, h); ctx.restore();
+  let cy = y + pad + (Math.max(textH, qrH) - textH) / 2 - 2;
+  for (const [kind, s, lh] of rows) {
+    if (kind === 'ico') { drawIcon(s, ix, cy + 1, 34 * k, acc, 2); continue; }
+    if (kind === 'lab') { F(800, 14 * k); ctx.fillStyle = acc; txt(s, tx, cy + 15 * k, 2.8); }
+    else if (kind === 'd') { F(800, 28 * k); ctx.fillStyle = '#130F2D'; txt(s, tx, cy + 28 * k, -.3); }
+    else if (kind === 't') { F(700, 23 * k); ctx.fillStyle = acc; txt(s, tx, cy + 24 * k); }
+    else if (kind === 'v') { F(700, 23 * k); ctx.fillStyle = '#130F2D'; txt(s, tx, cy + 23 * k); }
+    else if (kind === 'a') { F(500, 21 * k); ctx.fillStyle = '#4b5a75'; txt(s, tx, cy + 21 * k); }
+    else if (kind === 'p' || kind === 'p2') {
+      if (kind === 'p') {
+        const r = 13 * k, cx = ix + 17 * k, ccy = cy + 15 * k;
+        ctx.fillStyle = T.col[1]; ctx.beginPath(); ctx.arc(cx, ccy, r, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * k; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(cx - 6 * k, ccy + .5 * k); ctx.lineTo(cx - 1.5 * k, ccy + 5 * k); ctx.lineTo(cx + 6.5 * k, ccy - 4.5 * k); ctx.stroke();
+      }
+      F(600, 23 * k); ctx.fillStyle = '#130F2D'; txt(s, tx, cy + 23 * k);
+    }
+    cy += lh || 0;
+  }
+  if (qr) {
+    const qx = x + w - pad - qs, qy = y + (h - qrH) / 2;
+    ctx.fillStyle = '#e9eef5'; rr(qx - 8, qy - 8, qs + 16, qs + 16, 14); ctx.fill();
+    drawQRAt(qr, qx, qy, qs);
+    const ql = (state.nQrLab || '').toUpperCase().trim();
+    if (ql) { F(800, 13); let s = 13; while (tw(ql, 2) > qs + 16 && s > 9) { s -= 1; F(800, s); } ctx.fillStyle = acc; txt(ql, qx + qs / 2 - tw(ql, 2) / 2, qy + qs + 30, 2); }
+  }
+  return h;
+}
+
+function noticeBlock(T, k, top, draw) {
+  const CX = W / 2, MW = 900; let y = top;
+  const ic = state.nIcon && state.nIcon !== 'none' && ICONS[state.nIcon] ? state.nIcon : null;
+  if (ic) {
+    const D = 118 * k;
+    if (draw) {
+      ctx.save(); ctx.shadowColor = 'rgba(10,60,120,.28)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14;
+      const g = ctx.createLinearGradient(CX - D / 2, y, CX + D / 2, y + D); T.col.forEach((c, i) => g.addColorStop(i / (T.col.length - 1), c));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, y + D / 2, D / 2, 0, 7); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = T.dark ? 'rgba(255,255,255,.22)' : 'rgba(0,151,215,.18)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(CX, y + D / 2, D / 2 + 14 * k, 0, 7); ctx.stroke();
+      drawIcon(ic, CX - D * .29, y + D * .21, D * .58, '#fff', 1.9);
+    }
+    y += D + 34 * k;
+  }
+  const aud = (state.nAud || '').toUpperCase().trim();
+  if (aud) {
+    const s = fitSize(aud, 26 * k, MW, z => F(800, z), .2);
+    const aw = tw(aud, .2 * s);
+    if (draw) {
+      ctx.fillStyle = T.ink; txt(aud, CX - aw / 2, y + s * .8, .2 * s);
+      ctx.fillStyle = T.accent; ctx.fillRect(CX - aw / 2, y + s + 14 * k, aw, 3);
+    }
+    y += s + 14 * k + 3 + 30 * k;
+  }
+  const q1 = (state.nQ1 || '').toUpperCase().trim(), big = (state.nBig || '').toUpperCase().trim(), q2 = (state.nQ2 || '').toUpperCase().trim();
+  if (q1) { const s = fitSize(q1, 60 * k, MW, z => F(800, z), -.02); if (draw) { ctx.fillStyle = T.ink; txt(q1, CX - tw(q1, -.02 * s) / 2, y + s * .78, -.02 * s); } y += s * 1.02; }
+  if (big) {
+    let s = 172 * k; FI(800, s); while (s > 40 && tw(big, -.035 * s) + s * .34 > MW) { s -= 2; FI(800, s); }
+    if (draw) {
+      const bw = tw(big, -.035 * s), bx = CX - bw / 2;
+      ctx.fillStyle = T.accent; txt(big, bx, y + s * .8, -.035 * s);
+      // three short strokes fanning out from the last letter, the "attention" marks from the reference
+      ctx.strokeStyle = T.accent; ctx.lineWidth = Math.max(4, s * .045); ctx.lineCap = 'round';
+      const ox = bx + bw + s * .01, oy = y + s * .36;
+      for (const a of [-70, -38, -8]) {
+        const r = a * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
+        ctx.beginPath(); ctx.moveTo(ox + c * s * .09, oy + sn * s * .09); ctx.lineTo(ox + c * s * .3, oy + sn * s * .3); ctx.stroke();
+      }
+    }
+    y += s * .96;
+  }
+  if (q2) { const s = fitSize(q2, 84 * k, MW, z => FI(800, z), -.025); if (draw) { ctx.fillStyle = T.ink; txt(q2, CX - tw(q2, -.025 * s) / 2, y + s * .8, -.025 * s); } y += s * 1.02; }
+  y += 26 * k;
+  const lead = (state.lead || '').trim();
+  if (lead) { F(500, 26 * k); const ls = wrap(lead, 780).slice(0, 3); ls.forEach(l => { if (draw) { ctx.fillStyle = T.muted; txt(l, CX - tw(l) / 2, y + 26 * k); } y += 37 * k; }); y += 18 * k; }
+  const cta = (state.nCta || '').toUpperCase().trim();
+  if (cta) {
+    FI(800, 30 * k); const ls = wrap(cta, 720, 1).slice(0, 2), lh = 38 * k, th = ls.length * lh;
+    const icW = ic ? 46 * k + 52 * k : 0, textW = Math.max(...ls.map(l => tw(l, 1))), pw = textW + icW + 72 * k, ph = th + 40 * k;
+    if (draw) {
+      ctx.save(); ctx.translate(CX, y + ph / 2); ctx.rotate(-2 * Math.PI / 180);
+      ctx.shadowColor = 'rgba(10,20,50,.30)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14;
+      ctx.fillStyle = T.chipBg; rr(-pw / 2, -ph / 2, pw, ph, 24 * k); ctx.fill(); ctx.shadowColor = 'transparent';
+      let x0 = -pw / 2 + 36 * k;
+      if (ic) {
+        drawIcon(ic, x0, -23 * k, 46 * k, T.chipInk, 1.8); x0 += 46 * k + 26 * k;
+        ctx.fillStyle = T.chipInk; ctx.globalAlpha = .45; ctx.fillRect(x0 - 2, -ph / 2 + 18 * k, 2.5, ph - 36 * k); ctx.globalAlpha = 1; x0 += 26 * k;
+      }
+      FI(800, 30 * k); ctx.fillStyle = T.chipInk;
+      ls.forEach((l, i) => txt(l, x0 + (textW - tw(l, 1)) / 2, -th / 2 + i * lh + 29 * k, 1));
+      ctx.restore();
+    }
+    y += ph + 34 * k;
+  }
+  const ch = noticeCard(T, CX - 390, y, 780, k, draw);
+  if (ch) y += ch + 10 * k;
+  return y - top;
+}
+
+function renderNotice(T) {
+  drawBase(T, W);
+  // the sweep in the top right, in the theme colours
+  ctx.save();
+  const sg = ctx.createLinearGradient(560, 0, W, 240); T.col.forEach((c, i) => sg.addColorStop(i / (T.col.length - 1), c));
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(540, 0); ctx.bezierCurveTo(700, 70, 900, 40, W, 190); ctx.lineTo(W, 0); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = .35; ctx.beginPath(); ctx.moveTo(470, 0); ctx.bezierCurveTo(680, 110, 900, 80, W, 236); ctx.lineTo(W, 190); ctx.bezierCurveTo(900, 40, 700, 70, 540, 0); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  drawStrip(T);
+  const chip = (state.chip || '').toUpperCase().trim();
+  if (chip) { F(800, 17); const w = tw(chip, 3) + 55; drawChip({ ...T, chipBg: T.dark ? '#fff' : '#130F2D', chipInk: T.dark ? '#130F2D' : '#fff', chipDot: T.dark ? T.col[1] : '#57BCBC' }, W - 64 - w, 59, chip, true); }
+
+  const photo = images.nphoto, TOP = 150, MINPH = 250;
+  const avail = (photo ? CONTENT_BOTTOM - MINPH : CONTENT_BOTTOM - 36) - TOP;
+  let k = 1; while (noticeBlock(T, k, 0, false) > avail && k > .62) k -= .03;
+  const h = noticeBlock(T, k, 0, false);
+  if (photo) {
+    const py = Math.round(TOP + h + 10), ph = CONTENT_BOTTOM - py;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, py, W, ph); ctx.clip();
+    cover(photo, 0, py, W, ph, state.nx / 100, state.ny / 100, state.nz / 100);
+    const fg = ctx.createLinearGradient(0, py, 0, py + Math.min(160, ph * .5)), [r, g, b] = T.bg2 ? mixHex(T.bg, T.bg2, py / CONTENT_BOTTOM) : hex3(T.bg);
+    fg.addColorStop(0, `rgba(${r},${g},${b},1)`); fg.addColorStop(.12, `rgba(${r},${g},${b},.92)`); fg.addColorStop(1, `rgba(${r},${g},${b},0)`); ctx.fillStyle = fg; ctx.fillRect(0, py - 1, W, ph + 1);
+    ctx.restore();
+    noticeBlock(T, k, TOP, true);
+  } else {
+    // no photo: the icon, very large and faint, off the bottom-left corner
+    const ic = state.nIcon && state.nIcon !== 'none' && ICONS[state.nIcon] ? state.nIcon : null;
+    if (ic) { ctx.save(); ctx.globalAlpha = T.dark ? .10 : .08; ctx.translate(-70, CONTENT_BOTTOM - 330); ctx.rotate(-12 * Math.PI / 180); drawIcon(ic, 0, 0, 470, T.accent, 1.4); ctx.restore(); }
+    noticeBlock(T, k, TOP + Math.max(0, (avail - h) * .5), true);
+  }
+  drawBandAndFooter(T);
+}
+function noticeCaption() {
+  const lines = [];
+  const aud = (state.nAud || '').trim(), chip = (state.chip || '').trim();
+  lines.push('📌 ' + [chip, aud].filter(Boolean).join(' · ').toUpperCase());
+  const q = [state.nQ1, state.nBig, state.nQ2].map(s => (s || '').trim()).filter(Boolean).join(' ');
+  if (q) lines.push('', q);
+  if ((state.lead || '').trim()) lines.push('', state.lead.trim());
+  if ((state.nCta || '').trim()) lines.push('', '👉 ' + state.nCta.trim());
+  const pts = String(state.pts || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 4);
+  if (pts.length) lines.push('', ...pts.map(p => '✅ ' + p));
+  const d = fmtDate(state.date), t = fmtTime(state.t1, state.t2), place = [state.venue, state.area].map(s => (s || '').trim()).filter(Boolean).join(', ');
+  const wl = (state.nWhen || '').trim();
+  if (d || t || place) lines.push('');
+  if (d) lines.push(`📅 ${wl ? wl + ': ' : ''}${d}`);
+  if (t) lines.push('🕢 ' + t);
+  if (place) lines.push('📍 ' + place);
+  if ((state.nLink || '').trim()) lines.push('', '🔗 ' + state.nLink.trim());
+  const close = [state.band, state.bandHi].map(s => (s || '').trim()).filter(Boolean).join(' ');
+  if (close) lines.push('', close);
+  lines.push('', 'SALAMAT. Gratitude in Motion. 💙');
+  if ((state.hashtag || '').trim()) lines.push('', ['#JCICebu', '#' + state.hashtag.replace(/^#/, '').replace(/\s+/g, ''), '#SALAMAT79'].join(' '));
+  return lines.join('\n');
+}
+
 const mini = $('#mini'), big = $('#big'), peek = $('#peek');
 function syncMini() {
   if (mini) { const m = mini.getContext('2d'); m.imageSmoothingQuality = 'high'; m.clearRect(0, 0, mini.width, mini.height); m.drawImage(cv, 0, 0, mini.width, mini.height); }
@@ -748,6 +996,7 @@ function renderCore() {
   const T = THEMES[state.theme] || THEMES.sky, recOn = !!state.recOn;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   if (state.mode === 'photos') { renderPhoto(sel); if (!captionEdited) $('#cap').value = caption(); return; }
+  if (state.mode === 'notice') { renderNotice(T); if (!captionEdited) $('#cap').value = caption(); return; }
   if (state.mode === 'recap' || state.mode === 'bodm') {
     state.mode === 'recap' ? renderRecap(T) : renderBodm(T);
     if (!captionEdited) $('#cap').value = caption(); return;
@@ -874,6 +1123,7 @@ function caption() {
   if (state.mode === 'recap') return recapCaption();
   if (state.mode === 'photos') return photosCaption();
   if (state.mode === 'bodm') return bodmCaption();
+  if (state.mode === 'notice') return noticeCaption();
   const title = [state.h1, state.h2].map(s => (s || '').trim()).filter(Boolean).join(' ');
   const chip = (state.chip || '').trim();
   const lines = [];
@@ -915,32 +1165,41 @@ form.addEventListener('input', e => {
   state[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
   if (state.mode === 'bodm') saveMeeting();
   if (el.name === 'layout') syncNotes();
+  if (el.name === 'nLink') syncQrNote();
   schedule();
 });
 $('#cap').addEventListener('input', () => { captionEdited = true; });
 
 /* ---------- three kinds: announcement, project done, BOD meeting ---------- */
-let projStash = null; // the project form, kept while the secretary is on the BODM tab
+// three families keep their own form: the project kinds, the BOD meeting, and the notice
+const fam = m => (m === 'bodm' || m === 'notice') ? m : 'project';
+const stash = { project: null, notice: null };
 function applyMode() {
   document.querySelectorAll('[data-only]').forEach(el => { el.hidden = !el.dataset.only.split(' ').includes(state.mode); });
   document.querySelectorAll('input[name=mode]').forEach(r => { r.checked = r.value === state.mode; });
-  const u = new URL(location.href); u.searchParams.set('type', { announce: 'announce', photos: 'done', recap: 'recap', bodm: 'bodm' }[state.mode]);
+  const u = new URL(location.href); u.searchParams.set('type', { announce: 'announce', photos: 'done', recap: 'recap', bodm: 'bodm', notice: 'notice' }[state.mode]);
   history.replaceState(null, '', u);
+  syncQrNote();
 }
 function setMode(m) {
   if (m === state.mode) return;
-  if (m === 'bodm') { projStash = { state: { ...state }, hero: images.hero }; state = loadMeeting(); }
-  else {
-    if (state.mode === 'bodm') { saveMeeting(); state = projStash ? { ...projStash.state } : { ...EXAMPLE }; }
-    if (state.mode !== m) {
-      const from = MODE_DEFAULTS[state.mode], to = MODE_DEFAULTS[m];
-      for (const k of Object.keys(to)) if (!(state[k] || '').trim() || state[k] === from[k]) state[k] = to[k];
-      // an invitation closing line ("See you in Tabunok!") never fits a post-op
-      if ((m === 'recap' || m === 'photos') && /^see you/i.test(state.band || '')) { state.band = to.band; state.bandHi = to.bandHi; }
-      state.mode = m;
-    }
+  const ff = fam(state.mode), ft = fam(m);
+  let fresh = false;
+  if (ff !== ft) {
+    if (ff === 'bodm') saveMeeting(); else stash[ff] = { ...state };
+    if (ft === 'bodm') state = loadMeeting();
+    else if (ft === 'notice') state = stash.notice ? { ...stash.notice } : { ...NOTICE_EXAMPLE };
+    else { fresh = !stash.project; state = stash.project ? { ...stash.project } : { ...EXAMPLE }; }
   }
-  captionEdited = false; fillForm(); applyMode(); drawRoster(); drawSetList(); schedule();
+  if (ft === 'project' && state.mode !== m) {
+    const from = MODE_DEFAULTS[state.mode], to = MODE_DEFAULTS[m];
+    for (const k of Object.keys(to)) if (!(state[k] || '').trim() || state[k] === from[k]) state[k] = to[k];
+    // an invitation closing line ("See you in Tabunok!") never fits a post-op
+    if ((m === 'recap' || m === 'photos') && /^see you/i.test(state.band || '')) { state.band = to.band; state.bandHi = to.bandHi; }
+    state.mode = m;
+  }
+  captionEdited = false; fillForm(); applyMode(); drawRoster(); drawSetList(); drawIconPick(); schedule();
+  if (fresh) loadExample();
 }
 document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => setMode(r.value)));
 
@@ -1048,6 +1307,7 @@ $('#resetRoster').onclick = async () => {
 
 async function loadExample() {
   captionEdited = false;
+  if (state.mode === 'notice') { state = { ...NOTICE_EXAMPLE }; images.nphoto = null; fillForm(); applyMode(); drawIconPick(); render(); return; }
   if (state.mode === 'bodm') {
     state = { ...loadMeeting(), mNo: '1st', date: '', t1: '18:30', venue: 'JCI Annex Bldg.', area: 'Pelaez St., Kamagayan, Cebu City' };
     saveMeeting(); fillForm(); applyMode(); drawRoster(); render(); return;
@@ -1071,6 +1331,7 @@ async function loadExample() {
 $('#example').onclick = loadExample;
 $('#blank').onclick = () => {
   const m = state.mode; captionEdited = false;
+  if (m === 'notice') { state = { ...NOTICE_BLANK, theme: state.theme }; images.nphoto = null; fillForm(); applyMode(); drawIconPick(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (m === 'bodm') {
     state = { ...loadMeeting(), date: '', mNo: '' }; roster.forEach(r => { r.on = false; }); saveRoster(); saveMeeting();
     fillForm(); applyMode(); drawRoster(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
@@ -1084,6 +1345,8 @@ $('#blank').onclick = () => {
 const slug = s => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const fileName = (i = sel) => state.mode === 'photos'
   ? `done-${slug(state.pname || '') || 'jci-cebu'}-${String(i + 1).padStart(2, '0')}.jpg`
+  : state.mode === 'notice'
+  ? `notice-${slug([state.nBig, state.nQ2].join(' ')) || 'jci-cebu'}.jpg`
   : state.mode === 'bodm'
   ? `bodm-attendance-${slug([state.mNo, state.date].join(' ')) || 'jci-cebu'}.jpg`
   : (state.mode === 'recap' ? 'done-' : 'pubmat-') + (slug([state.h1, state.h2].join(' ')) || 'jci-cebu') + '.jpg';
@@ -1132,6 +1395,29 @@ document.querySelectorAll('#starts button').forEach(b => { b.onclick = () => {
   Object.assign(state, STARTS[b.dataset.start]); captionEdited = false; fillForm(); render(); toast(`${b.textContent} labels filled in`);
 }; });
 
+/* ---------- notice: quick starts, icon picker, photo, QR ---------- */
+document.querySelectorAll('#nStarts button').forEach(b => { b.onclick = () => {
+  Object.assign(state, NOTICE_STARTS[b.dataset.start]); captionEdited = false; fillForm(); drawIconPick(); render(); toast(`${b.textContent} wording filled in`);
+}; });
+const iconBox = $('#iconPick');
+ICON_NAMES.forEach(([key, name]) => {
+  const l = document.createElement('label');
+  l.innerHTML = `<input type="radio" name="nIcon" value="${key}"><span>${key === 'none' ? '<i class="no">∅</i>' : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[key]}"/></svg>`}<small>${name}</small></span>`;
+  iconBox.append(l);
+});
+function drawIconPick() { document.querySelectorAll('input[name=nIcon]').forEach(r => { r.checked = r.value === state.nIcon; }); }
+$('#nPhotoIn').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { images.nphoto = shrink(await fileImg(f), 2200); state.nz = 100; state.nx = 50; state.ny = 40; fillForm(); schedule(); } });
+$('#nPhotoOff').onclick = () => { images.nphoto = null; $('#nPhotoIn').value = ''; schedule(); };
+function syncQrNote() {
+  const note = $('#qrNote'); if (!note) return;
+  const url = (state.nLink || '').trim(), m = noticeQR();
+  note.textContent = !url ? 'Optional. Paste a link (a form, a booking page, a payment link) and a QR code goes on the card.'
+    : !window.qrcode ? 'The QR tool did not load. Check your internet and reload the page.'
+    : !m ? 'That link could not be made into a QR code.'
+    : m.n > 41 ? 'That link is long, so the code is very fine. Use a shorter link if it does not scan.'
+    : 'QR is on the card. Scan it with your own phone before you post.';
+}
+
 /* ---------- phone: the bar with the mini pubmat, and the full-screen look ---------- */
 const dock = $('#dock');
 if (dock && 'IntersectionObserver' in window) {
@@ -1156,7 +1442,8 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classLis
   drawRoster();
   // ?type=done opens on "Project done" (the photo set), ?type=recap on the single recap card, ?type=bodm on the BOD meeting attendance
   const t = (location.search.match(/[?&]type=(\w+)/) || [])[1];
-  if (t === 'bodm') { projStash = { state: { ...EXAMPLE }, hero: null }; state = loadMeeting(); fillForm(); applyMode(); drawRoster(); render(); return; }
+  if (t === 'bodm') { state = loadMeeting(); fillForm(); applyMode(); drawRoster(); render(); return; }
+  if (t === 'notice') { state = { ...NOTICE_EXAMPLE }; fillForm(); applyMode(); drawIconPick(); render(); return; }
   if (t === 'done') state.mode = 'photos';
   if (t === 'recap') state.mode = 'recap';
   fillForm(); applyMode();
