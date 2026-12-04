@@ -371,11 +371,14 @@ function kProg(top, bot) {
 
 function kKey(top, B) { // the cover: the gold 79 by itself
   glow(W * .84, -60, 640, '170,200,255', .34); glow(-70, B + 30, 430, '170,200,255', .26);
-  const jh = 80, jw = jh * A.jci.width / A.jci.height, sh = 104, sw = sh * A.sal.width / A.sal.height, x = CX - (jw + 52 + sw) / 2, ly = top + 84;
-  ctx.drawImage(A.jci, x, ly - jh / 2, jw, jh); ctx.drawImage(A.sal, x + jw + 52, ly - sh / 2, sw, sh);
-  const foot = B - (state.size === 'story' ? 210 : 104), free = foot - (ly + 80);
+  // the big JCI Cebu | SALAMAT pair on top, as in EVP Nel's reference (4 Dec)
+  const jh = 124, jw = jh * A.jci.width / A.jci.height, sh = 158, sw = sh * A.sal.width / A.sal.height, gap = 36, x = CX - (jw + gap * 2 + 2 + sw) / 2, ly = top + 120;
+  ctx.drawImage(A.jci, x, ly - jh / 2, jw, jh);
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x + jw + gap, ly - sh * .42, 2, sh * .84);
+  ctx.drawImage(A.sal, x + jw + gap * 2 + 2, ly - sh / 2, sw, sh);
+  const foot = B - (state.size === 'story' ? 210 : 104), free = foot - (ly + sh / 2 + 50);
   const w = clamp(free * .62, 420, 700), h = w * A.g79.height / A.g79.width, fs = w / 660 * 45, line = (state.kline || '').trim();
-  const total = h + fs * 3.1 + (line ? 70 : 0), y = ly + 80 + Math.max(0, (free - total) * .42);
+  const total = h + fs * 3.1 + (line ? 70 : 0), y = ly + sh / 2 + 50 + Math.max(0, (free - total) * .42);
   glow(CX, y + h * .5, w * .9, '214,185,85', .12);
   ctx.drawImage(A.g79, CX - w / 2, y, w, h);
   F(700, fs); ctx.save(); ctx.fillStyle = GOLD; shadow('rgba(214,185,85,.45)', 10); ctext('79TH INDUCTION AND', CX, y + h + fs * 1.5); ctext('TURNOVER CEREMONIES', CX, y + h + fs * 2.72); ctx.restore();
