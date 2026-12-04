@@ -209,10 +209,10 @@ function lockup(top, w79) { // gold 79 + "79TH INDUCTION AND TURNOVER CEREMONIES
   return top + h + fs * 3.3;
 }
 function footer(fc, x0) { // JCI Cebu + SALAMAT | date and venue, centred on the line y = fc
-  let x = x0; const jh = 44, jw = jh * A.jci.width / A.jci.height; ctx.drawImage(A.jci, x, fc - jh / 2, jw, jh); x += jw + 22;
-  const sh = 58, sw = sh * A.sal.width / A.sal.height; ctx.drawImage(A.sal, x, fc - sh / 2, sw, sh); x += sw + 22;
-  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x, fc - 34, 2, 68); x += 24;
-  ctx.fillStyle = '#fff'; F(700, 25); txt(EVENT.date, x, fc - 1, .2); F(700, 15.5); txt(EVENT.venue, x, fc + 22, .2);
+  let x = x0; const jh = 66, jw = jh * A.jci.width / A.jci.height; ctx.drawImage(A.jci, x, fc - jh / 2, jw, jh); x += jw + 26;
+  const sh = 92, sw = sh * A.sal.width / A.sal.height; ctx.drawImage(A.sal, x, fc - sh / 2, sw, sh); x += sw + 26;
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x, fc - 40, 2, 80); x += 26;
+  ctx.fillStyle = '#fff'; F(700, 29); txt(EVENT.date, x, fc - 2, .2); F(700, 17.5); txt(EVENT.venue, x, fc + 25, .2);
 }
 // Level Q, not H: it keeps the squares bigger, and big squares survive Facebook's compression better in the same space.
 function qrMatrix(url) {
@@ -371,11 +371,11 @@ function kProg(top, bot) {
 
 function kKey(top, B) { // the cover: the gold 79 by itself
   glow(W * .84, -60, 640, '170,200,255', .34); glow(-70, B + 30, 430, '170,200,255', .26);
-  const jh = 52, jw = jh * A.jci.width / A.jci.height, sh = 66, sw = sh * A.sal.width / A.sal.height, x = CX - (jw + 44 + sw) / 2, ly = top + 64;
-  ctx.drawImage(A.jci, x, ly - jh / 2, jw, jh); ctx.drawImage(A.sal, x + jw + 44, ly - sh / 2, sw, sh);
-  const foot = B - (state.size === 'story' ? 210 : 104), free = foot - (ly + 60);
+  const jh = 80, jw = jh * A.jci.width / A.jci.height, sh = 104, sw = sh * A.sal.width / A.sal.height, x = CX - (jw + 52 + sw) / 2, ly = top + 84;
+  ctx.drawImage(A.jci, x, ly - jh / 2, jw, jh); ctx.drawImage(A.sal, x + jw + 52, ly - sh / 2, sw, sh);
+  const foot = B - (state.size === 'story' ? 210 : 104), free = foot - (ly + 80);
   const w = clamp(free * .62, 420, 700), h = w * A.g79.height / A.g79.width, fs = w / 660 * 45, line = (state.kline || '').trim();
-  const total = h + fs * 3.1 + (line ? 70 : 0), y = ly + 60 + Math.max(0, (free - total) * .42);
+  const total = h + fs * 3.1 + (line ? 70 : 0), y = ly + 80 + Math.max(0, (free - total) * .42);
   glow(CX, y + h * .5, w * .9, '214,185,85', .12);
   ctx.drawImage(A.g79, CX - w / 2, y, w, h);
   F(700, fs); ctx.save(); ctx.fillStyle = GOLD; shadow('rgba(214,185,85,.45)', 10); ctext('79TH INDUCTION AND', CX, y + h + fs * 1.5); ctext('TURNOVER CEREMONIES', CX, y + h + fs * 2.72); ctx.restore();
@@ -392,20 +392,20 @@ function renderCore() {
   U = S.w / W; const LH = S.h / U;
   ctx.setTransform(U, 0, 0, U, 0, 0); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.globalAlpha = 1; noShadow();
   const PH = state.partners && A.partners ? W * A.partners.height / A.partners.width : 0;
-  const B = story ? LH - (PH ? PH + 132 : 0) : LH - PH; // where the navy picture ends and the partners strip begins
+  const B = LH - PH; // where the navy picture ends and the partners strip begins: always flush with the bottom edge (EVP Nel, 4 Dec)
   background(S, B, LH);
   const topPad = story ? 190 : 46, lowPad = story && !PH ? 150 : 0;
   if (state.kind === 'key') kKey(story ? 150 : 0, B - lowPad * .4);
   else {
     const small = state.size === 'feed' || state.kind === 'letter' && !story;
     const lockEnd = lockup(topPad, small ? 216 : 270);
-    const fc = B - lowPad - (state.size === 'feed' ? 62 : 78);
+    const fc = B - lowPad - (state.size === 'feed' ? 72 : 90);
     footer(fc, story ? 48 : 36);
-    let bot = fc - 64;
+    let bot = fc - 76;
     const m = state.qr[state.kind] ? qrMatrix((state.qrUrl || '').trim()) : null;
     if (m) {
       const q = clamp(Math.ceil(6 * (m.n + 8) / U) + 2, 178, 264), qx = W - (story ? 48 : 36) - q, // every square at least 6 pixels in the saved file, so it still scans at half size
-      qy = fc + 36 - q, lab = (state.qrLabel || '').trim().toUpperCase();
+      qy = fc + 44 - q, lab = (state.qrLabel || '').trim().toUpperCase();
       F(700, 13.5); const ls = lab ? wrap(lab, q - 6, .3) : [], pt = qy - (ls.length ? 22 + ls.length * 17 : 12);
       ctx.save(); shadow('rgba(0,0,0,.45)', 18, 0, 6); rr(qx - 12, pt, q + 24, qy + q + 12 - pt, 14); ctx.fillStyle = 'rgba(0,14,34,.9)'; ctx.fill(); ctx.restore();
       drawQR(m, qx, qy, q);
@@ -415,7 +415,7 @@ function renderCore() {
     const top = lockEnd + (small ? 18 : 30);
     ({ title: kTitle, letter: kLetter, count: kCount, person: kPerson, prog: kProg })[state.kind](top, bot);
   }
-  if (PH) { const y = story ? LH - PH - 132 : B; ctx.fillStyle = '#fff'; ctx.fillRect(0, y, W, PH + 1); ctx.drawImage(A.partners, 0, y, W, PH); }
+  if (PH) { const y = B; ctx.fillStyle = '#fff'; ctx.fillRect(0, y, W, PH + 1); ctx.drawImage(A.partners, 0, y, W, PH); }
 }
 function syncMini() {
   const m = mini.getContext('2d'); m.imageSmoothingQuality = 'high'; m.clearRect(0, 0, mini.width, mini.height); m.drawImage(cv, 0, 0, mini.width, mini.height);
