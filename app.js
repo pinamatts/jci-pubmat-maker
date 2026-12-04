@@ -1455,7 +1455,7 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classLis
 (async () => {
   try { await Promise.all([500, 600, 700, 800, 400].map(w => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`))); } catch {}
   [assets.stripNavy, assets.stripWhite, assets.footer, assets.frameTop, assets.frameBot] = await Promise.all(
-    ['assets/logo-lineup-2027-navy.png', 'assets/logo-lineup-2027-white.png', 'assets/partner-footer.png?v=2a07b0e9', 'assets/frame-top-white.png', 'assets/frame-bottom-white.png'].map(s => loadImg(s).catch(() => null)));
+    ['assets/logo-lineup-2027-navy.png', 'assets/logo-lineup-2027-white.png', 'assets/partner-footer.png?v=95b574e3', 'assets/frame-top-white.png', 'assets/frame-bottom-white.png'].map(s => loadImg(s).catch(() => null)));
   await Promise.all(roster.map(loadFace));
   drawRoster();
   // ?type=done opens on "Project done" (the photo set), ?type=recap on the single recap card, ?type=bodm on the BOD meeting attendance
