@@ -489,7 +489,7 @@ const slug = s => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-
 const NAMES = { title: 'title', letter: 'announcement', count: 'countdown', person: 'spotlight', prog: 'programme', key: 'key-visual' };
 function fileName() { const k = state.kind, extra = k === 'count' ? state.days + '-days' : k === 'person' ? state.pname : k === 'letter' ? state.lhead : state.titles[k]; return ['induction79', NAMES[k], slug(extra).slice(0, 40), state.size].filter(Boolean).join('-') + '.jpg'; }
 const blob = (type = 'image/jpeg') => new Promise(res => cv.toBlob(res, type, .94));
-$('#dl').onclick = async () => { render(); const b = await blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fileName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Downloaded'); };
+$('#dl').onclick = async () => { render(); PhoneSave.save([new File([await blob()], fileName(), { type: 'image/jpeg' })], toast); }; // phones get the save sheet (save.js)
 if (navigator.canShare) {
   const s = $('#share'); s.hidden = false;
   s.onclick = async () => { render(); const files = [new File([await blob()], fileName(), { type: 'image/jpeg' })]; if (navigator.canShare({ files })) { try { await navigator.share({ files, text: $('#cap').value }); } catch {} } else toast('Sharing files is not supported here. Use Download.'); };

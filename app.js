@@ -1369,21 +1369,15 @@ const fileName = (i = sel) => state.mode === 'photos'
   ? `bodm-attendance-${slug([state.mNo, state.date].join(' ')) || 'jci-cebu'}.jpg`
   : (state.mode === 'recap' ? 'done-' : 'pubmat-') + (slug([state.h1, state.h2].join(' ')) || 'jci-cebu') + '.jpg';
 const blob = (type = 'image/jpeg') => new Promise(res => cv.toBlob(res, type, .93));
-const saveBlob = (b, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 async function setFiles() {
   const out = [], keep = sel;
   for (let i = 0; i < images.set.length; i++) { sel = i; render(); out.push(new File([await blob()], fileName(i), { type: 'image/jpeg' })); }
   sel = keep; render(); return out;
 }
 $('#dl').onclick = async () => {
-  if (state.mode === 'photos' && images.set.length > 1) {
-    const files = await setFiles();
-    for (const f of files) { saveBlob(f, f.name); await new Promise(r => setTimeout(r, 450)); }
-    toast(`Downloaded ${files.length} photos`); return;
-  }
-  render(); const b = await blob(), a = document.createElement('a');
-  a.href = URL.createObjectURL(b); a.download = fileName(); document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Downloaded');
+  const files = state.mode === 'photos' && images.set.length > 1 ? await setFiles()
+    : (render(), [new File([await blob()], fileName(), { type: 'image/jpeg' })]);
+  PhoneSave.save(files, toast); // phones get the save-to-Photos/Gallery sheet (save.js)
 };
 if (navigator.canShare) {
   const s = $('#share'); s.hidden = false;
