@@ -1009,7 +1009,7 @@ function syncMini() {
   if (mini) { const m = mini.getContext('2d'); m.imageSmoothingQuality = 'high'; m.clearRect(0, 0, mini.width, mini.height); m.drawImage(cv, 0, 0, mini.width, mini.height); }
   if (big && peek && peek.open) big.getContext('2d').drawImage(cv, 0, 0);
 }
-function render() { renderCore(); syncMini(); }
+function render() { renderCore(); syncMini(); if (window.Draft) Draft.soon(); }
 function renderCore() {
   const T = THEMES[state.theme] || THEMES.sky, recOn = !!state.recOn;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
@@ -1445,6 +1445,38 @@ const pickBox = $('#pickBox'); if (pickBox) pickBox.open = matchMedia('(min-widt
 
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
 
+/* ---------- draft autosave (draft.js) ---------- */
+// The announcement / project-done / recap kinds share one draft, the notice has its own; the BOD meeting already keeps itself.
+async function draftValue() {
+  const f = fam(state.mode); if (f === 'bodm') return null;
+  const v = { v: 1, state: { ...state }, cap: captionEdited ? $('#cap').value : null };
+  if (f === 'notice') v.nphoto = await Draft.blobOf(images.nphoto);
+  else {
+    v.hero = await Draft.blobOf(images.hero); v.rec = await Draft.blobOf(images.rec);
+    v.logos = await Promise.all(images.logos.map(async l => l.key ? { key: l.key, name: l.name } : { blob: await Draft.blobOf(l.draw, true), name: l.name || '' }));
+    v.set = await Promise.all(images.set.map(async p => ({ blob: await Draft.blobOf(p.img), fy: p.fy, z: p.z }))); v.sel = sel;
+  }
+  return ['app-' + f, v];
+}
+async function restoreDraft(f) {
+  const v = await Draft.get('app-' + f); if (!v || !v.state) return 0;
+  state = { ...v.state };
+  if (f === 'notice') images.nphoto = await Draft.imgOf(v.nphoto);
+  else {
+    images.hero = await Draft.imgOf(v.hero); images.rec = await Draft.imgOf(v.rec);
+    images.logos = (await Promise.all((v.logos || []).map(async l => {
+      if (l.key) { try { const im = await loadImg(`assets/partners/${l.key}`); return { key: l.key, name: l.name, src: im.src, draw: prepLogo(im) }; } catch { return null; } }
+      const im = await Draft.imgOf(l.blob); return im && { name: l.name, src: im.src, draw: im };
+    }))).filter(Boolean);
+    images.set = (await Promise.all((v.set || []).map(async p => { const img = await Draft.imgOf(p.blob); return img && { img, thumb: thumbOf(img), fy: p.fy, z: p.z }; }))).filter(Boolean);
+    sel = Math.max(0, Math.min(v.sel || 0, images.set.length - 1));
+  }
+  captionEdited = v.cap != null; if (captionEdited) $('#cap').value = v.cap;
+  fillForm(); applyMode(); drawLogoList(); drawSetList(); syncSetSliders(); drawIconPick(); render();
+  return v.at;
+}
+if (window.Draft) Draft.start(draftValue);
+
 /* ---------- start ---------- */
 (async () => {
   try { await Promise.all([500, 600, 700, 800, 400].map(w => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`))); } catch {}
@@ -1455,6 +1487,9 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classLis
   // ?type=done opens on "Project done" (the photo set), ?type=recap on the single recap card, ?type=bodm on the BOD meeting attendance
   const t = (location.search.match(/[?&]type=(\w+)/) || [])[1];
   if (t === 'bodm') { state = loadMeeting(); fillForm(); applyMode(); drawRoster(); render(); return; }
+  // a pubmat the member was making last time comes back first (draft.js)
+  const df = t === 'notice' ? 'notice' : 'project', at = window.Draft ? await restoreDraft(df) : 0;
+  if (at) { Draft.banner(at, 'app-' + df); return; }
   if (t === 'notice') { state = { ...NOTICE_EXAMPLE }; fillForm(); applyMode(); drawIconPick(); render(); return; }
   if (t === 'done') state.mode = 'photos';
   if (t === 'recap') state.mode = 'recap';

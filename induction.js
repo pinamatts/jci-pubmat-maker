@@ -388,7 +388,7 @@ function kKey(top, B) { // the cover: the gold 79 by itself
 
 /* ---------- putting a pubmat together ---------- */
 const mini = $('#mini'), big = $('#big'), peek = $('#peek');
-function render() { try { renderCore(); } catch (e) { console.error(e); } syncMini(); }
+function render() { try { renderCore(); } catch (e) { console.error(e); } syncMini(); if (window.Draft) Draft.soon(); }
 function renderCore() {
   const S = SIZES[state.size], story = state.size === 'story';
   if (cv.width !== S.w || cv.height !== S.h) { cv.width = big.width = S.w; cv.height = big.height = S.h; mini.height = 220; mini.width = Math.round(220 * S.w / S.h); }
@@ -524,5 +524,19 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classLis
   if (DEFAULTS[q.get('kind')]) state.kind = q.get('kind');
   if (SIZES[q.get('size')]) state.size = q.get('size');
   if (['midnight', 'edge', 'star'].includes(q.get('look'))) state.look = q.get('look');
+  // the pubmat the member was making last time comes back first (draft.js)
+  const d = window.Draft ? await Draft.get('induction') : null;
+  if (d && d.state) {
+    state = { ...state, ...d.state }; images.photo = await Draft.imgOf(d.photo);
+    if (images.photo) $('#photoNote').textContent = d.photoName || 'Your photo from last time';
+    captionEdited = d.cap != null;
+    applyKind(); $('#cap').value = captionEdited ? d.cap : caption(); render();
+    Draft.banner(d.at, 'induction'); return;
+  }
   applyKind(); $('#cap').value = caption(); render();
 })();
+// draft autosave (draft.js): the words, the QR settings and the spotlight photo
+if (window.Draft) Draft.start(async () => ['induction', {
+  v: 1, state: JSON.parse(JSON.stringify(state)), photo: await Draft.blobOf(images.photo),
+  photoName: images.photo ? $('#photoNote').textContent : '', cap: captionEdited ? $('#cap').value : null,
+}]);
