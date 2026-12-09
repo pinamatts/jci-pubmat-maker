@@ -139,8 +139,25 @@ function fit(t, size, maxW, maxLines, weight, fam, it = '', tr = 0, min = size *
   }
 }
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+// zoomed out (z < 1) the photo no longer fills its box, so a soft blurred copy of it fills the gap.
+// The blur is a tiny copy scaled back up: cheap enough for every video frame, and it works in every browser.
+const blurCache = new WeakMap();
+function blurOf(img) {
+  let b = blurCache.get(img); if (b) return b;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = 36 / Math.max(iw, ih);
+  b = document.createElement('canvas'); b.width = Math.max(2, Math.round(iw * k)); b.height = Math.max(2, Math.round(ih * k));
+  const x = b.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, b.width, b.height); blurCache.set(img, b); return b;
+}
 function cover(img, x, y, w, h, fx = .5, fy = .5, z = 1) {
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, s = Math.max(w / iw, h / ih) * z, dw = iw * s, dh = ih * s;
+  if (dw < w - 1 || dh < h - 1) {
+    const b = blurOf(img), bs = Math.max(w / b.width, h / b.height) * 1.08;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(b, x + (w - b.width * bs) / 2, y + (h - b.height * bs) / 2, b.width * bs, b.height * bs);
+    ctx.fillStyle = 'rgba(0,14,34,.45)'; ctx.fillRect(x, y, w, h);
+    shadow('rgba(0,0,0,.45)', 40, 0, 10); ctx.drawImage(img, x + (w - dw) * fx, y + (h - dh) * fy, dw, dh); ctx.restore();
+    return;
+  }
   ctx.drawImage(img, x + (w - dw) * fx, y + (h - dh) * fy, dw, dh);
 }
 function contain(img, x, y, w, h) { const iw = img.width, ih = img.height, s = Math.min(w / iw, h / ih); ctx.drawImage(img, x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s); }
@@ -533,6 +550,7 @@ function applyKind() {
   $('#photoHint').textContent = HINTS[state.kind];
   const p = photoFor(); $('#photoNote').textContent = images.photo ? ($('#photoNote').dataset.name || 'Your photo') : p ? 'Example photo' : 'No photo';
   $('#photoX').hidden = !p;
+  cv.style.touchAction = hasPhoto() ? 'none' : ''; cv.style.cursor = hasPhoto() ? 'grab' : '';
   const st = $('#starts'); st.innerHTML = '';
   for (const [label, v] of Object.entries(STARTS[state.kind] || {})) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
@@ -548,6 +566,30 @@ form.addEventListener('input', e => {
   else if (FIELDS.includes(t.name) && keyOf(t.name)) state[keyOf(t.name)] = t.type === 'range' || t.type === 'number' ? +t.value : t.value;
   render();
 });
+// move and zoom the photo right on the preview: drag with one finger or the mouse, pinch or scroll to zoom
+const ZMIN = 30, ZMAX = 300, pts = new Map(); let pinch = null;
+const hasPhoto = () => !!photoFor() && ['moment', 'announce', 'spot', 'salamat', 'quote', 'frame'].includes(state.kind) && !(state.kind === 'salamat' && images.logo);
+const setZoom = z => { state.pz = Math.round(clamp(z, ZMIN, ZMAX)); form.elements.pz.value = state.pz; };
+cv.addEventListener('pointerdown', e => { if (!hasPhoto()) return; try { cv.setPointerCapture(e.pointerId); } catch {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: state.pz }; } });
+cv.addEventListener('pointermove', e => {
+  const p = pts.get(e.pointerId); if (!p) return;
+  if (pts.size === 1) {
+    const r = cv.getBoundingClientRect(), sg = state.pz >= 100 ? -1 : 1;
+    state.px = clamp(state.px + sg * (e.clientX - p.x) / r.width * 160, 0, 100); state.py = clamp(state.py + sg * (e.clientY - p.y) / r.height * 160, 0, 100);
+    form.elements.px.value = state.px; form.elements.py.value = state.py;
+  } else if (pinch) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...pts.values()]; setZoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d); }
+  p.x = e.clientX; p.y = e.clientY; render();
+});
+const lift = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+cv.addEventListener('wheel', e => { if (!hasPhoto()) return; e.preventDefault(); setZoom(state.pz * Math.exp(-e.deltaY * .0015)); render(); }, { passive: false });
+$('#zOut').onclick = () => { setZoom(state.pz / 1.15); render(); };
+$('#zIn').onclick = () => { setZoom(state.pz * 1.15); render(); };
+$('#zFit').onclick = () => { // the whole photo shows, nothing cut off (for the full-story kinds)
+  const p = photoFor(); if (!p) return; const iw = p.naturalWidth || p.width, ih = p.naturalHeight || p.height;
+  setZoom(100 * Math.min(W / iw, H / ih) / Math.max(W / iw, H / ih)); state.px = 50; state.py = 50; fill(); render();
+};
+$('#zFill').onclick = () => { setZoom(100); state.px = 50; state.py = 45; fill(); render(); };
 $('#guides').onchange = e => { guides = e.target.checked; render(); };
 $('#photoIn').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;

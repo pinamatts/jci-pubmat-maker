@@ -78,6 +78,7 @@ dialog#peek canvas{display:block;width:auto;height:auto;max-width:calc(100vw - 2
 dialog#peek .actions{justify-content:center}
 
 .preview canvas{max-height:82vh}
+.zoombtns{display:flex;flex-wrap:wrap;gap:8px}.zoombtns button{min-height:44px}#zOut,#zIn{min-width:52px;font-size:24px;font-weight:800}
 @media (max-width:899px){.preview canvas{max-height:64vh;width:auto;max-width:100%}}
 .cards.kinds{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
@@ -128,10 +129,17 @@ dialog#peek .actions{justify-content:center}
       <legend>2 · Photo</legend>
       <div class="file"><label class="btn" for="photoIn">📷 Choose photo</label><input id="photoIn" type="file" accept="image/*" hidden><button type="button" id="photoX">Remove</button><span class="note" id="photoNote" style="margin:0"></span></div>
       <p class="note" id="photoHint" style="margin:0"></p>
+      <p class="note" style="margin:0">Tip: drag the photo on the preview to move it. Pinch (or scroll on a computer) to zoom in and out.</p>
       <div class="row">
         <label>Move left / right <input type="range" name="px" min="0" max="100"></label>
         <label>Move up / down <input type="range" name="py" min="0" max="100"></label>
-        <label>Zoom <input type="range" name="pz" min="100" max="250"></label>
+        <label>Zoom <small>left = smaller, see more · right = bigger</small> <input type="range" name="pz" min="30" max="300"></label>
+      </div>
+      <div class="zoombtns">
+        <button type="button" id="zOut" aria-label="Zoom out">−</button>
+        <button type="button" id="zIn" aria-label="Zoom in">+</button>
+        <button type="button" id="zFit">Show whole photo</button>
+        <button type="button" id="zFill">Fill the story</button>
       </div>
     </fieldset>
 
@@ -216,6 +224,6 @@ dialog#peek .actions{justify-content:center}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="save.js?v=1"></script>
 <script src="draft.js?v=1"></script>
-<script src="story.js?v=4"></script>
+<script src="story.js?v=6"></script>
 </body>
 </html>
