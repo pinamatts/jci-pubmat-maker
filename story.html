@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#00172f">
+<title>79th Story Maker · JCI Cebu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#00122a;--panel:#061f42;--panel2:#0a2850;--line:#1f3d6e;--ink:#f1f4fa;--mute:#9fb0cf;--gold:#d2b658;--gold2:#a8861f;accent-color:var(--gold)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Plus Jakarta Sans',system-ui,sans-serif}
+a{color:var(--gold)}
+header{padding:20px 16px 8px;max-width:1240px;margin:0 auto}
+header .kick{margin:0 0 4px;color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+header h1{margin:0;font-size:26px;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none;margin-top:10px}
+main{max-width:1240px;margin:0 auto;padding:12px 16px 48px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,460px)} .preview{position:sticky;top:16px;align-self:start;order:2}}
+.preview canvas{width:100%;height:auto;max-height:78vh;object-fit:contain;display:block;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.55);background:#00172f;margin:0 auto}
+@media (min-width:900px){.preview canvas{width:auto;max-width:100%}}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button,.btn{font:inherit;font-weight:700;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--panel2);color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;min-height:44px}
+button.primary{background:var(--gold);border-color:var(--gold);color:#1a1503}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{color:var(--mute);font-size:14px;margin:10px 0 0}
+form{display:grid;gap:16px}
+fieldset{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px;display:grid;gap:12px;min-width:0}
+legend{font-weight:800;padding:0 6px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+label{display:grid;gap:6px;font-weight:600;font-size:14px;color:#d5def0}
+label small{font-weight:500;color:var(--mute)}
+input[type=text],input[type=url],input[type=number],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#02142d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+textarea.tall{min-height:220px}
+input[type=range]{width:100%}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.file{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.file input{max-width:100%;font-size:14px;color:var(--mute)}
+.switch{display:flex;align-items:center;gap:10px;font-weight:700}
+.switch input{width:22px;height:22px;flex:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cards label{display:block;cursor:pointer;position:relative}
+.cards input{position:absolute;opacity:0}
+.cards span{display:block;height:100%;border:2px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--panel2)}
+.cards b{display:block;font-size:15.5px;color:var(--ink)}
+.cards small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35}
+.cards input:checked+span{border-color:var(--gold);background:#0f3260}
+.cards input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.cards.looks i{display:block;height:46px;border-radius:8px;margin-bottom:8px;border:1px solid rgba(255,255,255,.08)}
+.locked{display:flex;gap:10px;align-items:flex-start;background:#04264f;border:1px solid #1d4a86;border-radius:12px;padding:12px;color:#cfe0f7;font-size:14px}
+.warn{background:#2c2408;border:1px solid #6d5a17;border-radius:12px;padding:10px 12px;color:#f3e3a3;font-size:14px}
+.starts{display:flex;flex-wrap:wrap;gap:8px}
+.starts button{padding:8px 12px;min-height:40px;font-size:14px;border-radius:999px}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#130F2D;font-weight:700;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1}
+[hidden]{display:none !important}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(0,18,42,.97);border-top:1px solid var(--line)}
+.dock #dockPeek{padding:4px 12px 4px 4px;gap:10px;font-size:14px}
+.dock canvas{height:55px;width:auto;border-radius:5px;background:#00172f;display:block}
+.dock .primary{flex:1;justify-content:center}
+@media (min-width:900px){.dock{display:none}}
+@media (max-width:899px){
+  body.docked{padding-bottom:84px} body.docked .toast{bottom:96px}
+  header h1{font-size:22px}
+  .cards{grid-template-columns:1fr 1fr} .cards span{padding:10px} .cards b{font-size:14.5px} .cards small{font-size:12px}
+  .cards.looks,.cards.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+dialog#peek{border:0;padding:12px;background:#00122a;border-radius:14px;max-width:100vw;max-height:100dvh;color:var(--ink)}
+dialog#peek::backdrop{background:rgba(0,0,0,.8)}
+dialog#peek canvas{display:block;width:auto;height:auto;max-width:calc(100vw - 24px);max-height:calc(100dvh - 100px);border-radius:8px;background:#00172f;margin:0 auto}
+dialog#peek .actions{justify-content:center}
+
+.preview canvas{max-height:82vh}
+.cards.kinds{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.picker button{padding:4px;min-height:64px;background:#fff;border-radius:10px;justify-content:center}
+.picker button img{max-width:100%;max-height:52px;display:block}
+.picker button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+.vidnote{color:var(--mute);font-size:13px;margin:6px 0 0}
+.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <p class="kick">JCI Cebu · 79th Year · 1080 × 1920</p>
+  <h1>79th Story Maker</h1>
+  <p>Facebook and Instagram stories in the induction look: the gold 79, SALAMAT, JCI Philippines and JCI Cebu on every one. Pick a kind, add a photo, type your words, then save it as a picture or a short moving story.</p>
+  <a class="back" href="induction.html">← Induction pubmats (poster and feed)</a>
+</header>
+<main>
+  <section class="preview" aria-label="Preview">
+    <canvas id="cv" width="1080" height="1920" role="img" aria-label="Story preview"></canvas>
+    <div class="actions">
+      <button class="primary" id="dl" type="button">⬇ Download story</button>
+      <button id="vid" type="button" hidden>🎬 Moving story (8 s)</button>
+      <button id="share" type="button" hidden>Share</button>
+    </div>
+    <div class="prog" id="prog" hidden><i></i></div>
+    <p class="vidnote" id="vidNote" hidden></p>
+    <label class="switch" style="margin-top:12px"><input type="checkbox" id="guides"> Show where Instagram puts its buttons <small style="font-weight:500;color:var(--mute)">(preview only)</small></label>
+  </section>
+
+  <form id="f" autocomplete="off">
+    <fieldset>
+      <legend>1 · What kind of story?</legend>
+      <div class="cards kinds" id="kinds">
+        <label><input type="radio" name="kind" value="moment" checked><span><b>Moment</b><small>A full photo with a headline. Event day, behind the scenes.</small></span></label>
+        <label><input type="radio" name="kind" value="announce"><span><b>Big word</b><small>Tonight, Dress code, Save the date.</small></span></label>
+        <label><input type="radio" name="kind" value="count"><span><b>Countdown</b><small>Days to the induction. Counts by itself.</small></span></label>
+        <label><input type="radio" name="kind" value="spot"><span><b>Spotlight</b><small>One person in the gold arch.</small></span></label>
+        <label><input type="radio" name="kind" value="salamat"><span><b>SALAMAT</b><small>Thank a partner, guest or volunteer.</small></span></label>
+        <label><input type="radio" name="kind" value="quote"><span><b>Quote</b><small>A line someone said, with their name.</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2 · Photo</legend>
+      <div class="file"><label class="btn" for="photoIn">📷 Choose photo</label><input id="photoIn" type="file" accept="image/*" hidden><button type="button" id="photoX">Remove</button><span class="note" id="photoNote" style="margin:0"></span></div>
+      <p class="note" id="photoHint" style="margin:0"></p>
+      <div class="row">
+        <label>Move left / right <input type="range" name="px" min="0" max="100"></label>
+        <label>Move up / down <input type="range" name="py" min="0" max="100"></label>
+        <label>Zoom <input type="range" name="pz" min="100" max="250"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3 · Your words</legend>
+      <div class="starts" id="starts" aria-label="Quick starts"></div>
+
+      <label data-only="moment announce spot salamat">Small line on top <small>gold capitals, optional</small>
+        <input type="text" name="kicker" maxlength="40"></label>
+
+      <label data-only="moment">Headline <small>three lines at most</small>
+        <input type="text" name="head" maxlength="70"></label>
+      <label data-only="moment">Line under it <small>optional</small>
+        <input type="text" name="sub" maxlength="110"></label>
+
+      <label data-only="announce">Big word <small>one or two words read best</small>
+        <input type="text" name="word" maxlength="24"></label>
+      <label data-only="announce">Title <small>set in capitals</small>
+        <input type="text" name="atitle" maxlength="70"></label>
+      <label data-only="announce">Details <small>one line each. Start a line with # for a gold heading. An empty line makes a gap.</small>
+        <textarea name="details"></textarea></label>
+
+      <div class="row" data-only="count">
+        <label>Days to go <small>counted from today in Cebu</small>
+          <input type="number" name="days" min="0" max="999" inputmode="numeric"></label>
+        <label>Words under the number
+          <input type="text" name="clabel" maxlength="24"></label>
+      </div>
+      <label data-only="count">Line below
+        <input type="text" name="cline" maxlength="80"></label>
+
+      <label data-only="spot salamat">Name
+        <input type="text" name="name" maxlength="60"></label>
+      <label data-only="spot">Role and details <small>one line each</small>
+        <textarea name="role"></textarea></label>
+
+      <label data-only="salamat">Thank-you line
+        <input type="text" name="tline" maxlength="120"></label>
+      <div data-only="salamat" style="display:grid;gap:8px">
+        <label style="margin:0">Partner logo <small>tap one, or upload your own. With no logo, the photo goes in the circle.</small></label>
+        <div class="picker" id="picker"></div>
+        <div class="file"><label class="btn" for="logoIn">⬆ Upload a logo</label><input id="logoIn" type="file" accept="image/*" hidden><button type="button" id="logoX">No logo</button></div>
+      </div>
+
+      <label data-only="quote">Quote
+        <textarea name="quote"></textarea></label>
+      <div class="row" data-only="quote">
+        <label>Who said it <input type="text" name="qname" maxlength="50"></label>
+        <label>Their role <input type="text" name="qrole" maxlength="70"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>4 · Look</legend>
+      <div class="cards looks" id="looks">
+        <label><input type="radio" name="look" value="midnight" checked><span><i style="background:radial-gradient(circle at 50% 35%,#0b3570,#00172f 70%)"></i><b>Midnight</b></span></label>
+        <label><input type="radio" name="look" value="foil"><span><i style="background:linear-gradient(120deg,#00172f 0 40%,#c9ab4f 46%,#f3e2a4 48%,#a8861f 50%,#00172f 56%)"></i><b>Gold foil</b></span></label>
+        <label><input type="radio" name="look" value="star"><span><i style="background:radial-gradient(circle at 30% 30%,#d2b658 0 3%,transparent 4%),radial-gradient(circle at 70% 60%,#d2b658 0 2%,transparent 3%),linear-gradient(160deg,#171c44,#070f25)"></i><b>Starlight</b></span></label>
+      </div>
+      <label>Bottom line
+        <select name="sig">
+          <option value="induction">79th Induction · 12 December 2026 · Mactan Expo</option>
+          <option value="year">JCI Cebu · Chartered 1948 · our 79th year</option>
+        </select></label>
+      <label class="switch"><input type="checkbox" name="partners"> Partners strip <small style="font-weight:500;color:var(--mute)">our rule for every chapter post</small></label>
+      <div class="locked"><span aria-hidden="true">🔒</span><span>Built in on every story: JCI Philippines, JCI Cebu and SALAMAT on top, and the gold 79 at the bottom, all inside the area Instagram and Facebook leave clear.</span></div>
+    </fieldset>
+    <div class="actions" style="margin-top:0"><button id="reset" type="button">Start this kind again</button></div>
+  </form>
+</main>
+<footer>JCI Cebu · 79th Year. Check names, titles and times before posting. Photos stay on your phone.</footer>
+<div class="dock" id="dock" hidden>
+  <button type="button" id="dockPeek" aria-label="See the full story"><canvas id="mini" width="124" height="220" aria-hidden="true"></canvas>See story</button>
+  <button type="button" class="primary" id="dockDl">⬇ Download</button>
+</div>
+<dialog id="peek" aria-label="Story preview" closedby="any">
+  <canvas id="big" width="1080" height="1920" role="img" aria-label="Story preview"></canvas>
+  <div class="actions"><button type="button" class="primary" id="peekDl">⬇ Download</button><button type="button" id="peekClose">Back to the form</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="save.js?v=1"></script>
+<script src="draft.js?v=1"></script>
+<script src="story.js?v=1"></script>
+</body>
+</html>
