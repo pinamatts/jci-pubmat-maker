@@ -96,6 +96,18 @@ function trim(img) { // cut the empty margin off a logo
   o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); return o;
 }
 function tint(img, col) { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return c; }
+// the gold 79 is thin outlines; on photos and gold backgrounds it melts away. This puts a navy edge and a soft
+// shadow behind it and lifts the gold, so it reads at lockup size on any background.
+function crisp79(img) {
+  const r = Math.round(img.width * .022), pad = r * 4, c = document.createElement('canvas');
+  c.width = img.width + pad * 2; c.height = img.height + pad * 2; const x = c.getContext('2d');
+  const edge = tint(img, '#001634');
+  x.save(); x.shadowColor = 'rgba(0,8,24,.75)'; x.shadowBlur = r * 3; x.drawImage(edge, pad, pad); x.restore();
+  for (let a = 0; a < 24; a++) x.drawImage(edge, pad + Math.cos(a / 24 * Math.PI * 2) * r, pad + Math.sin(a / 24 * Math.PI * 2) * r);
+  const gold = document.createElement('canvas'); gold.width = img.width; gold.height = img.height; const g = gold.getContext('2d');
+  g.filter = 'brightness(1.12) contrast(1.15) saturate(1.2)'; g.drawImage(img, 0, 0);
+  x.drawImage(gold, pad, pad); c.pad = pad; c.gold = gold; return c;
+}
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const F = (w, s, fam = SANS, it = '') => { ctx.font = `${it} ${w} ${s}px ${fam}`; };
 const hasLS = 'letterSpacing' in ctx;
@@ -239,7 +251,7 @@ function photoBg(T, img, dark) {
     ctx.fillStyle = 'rgba(0,18,42,.74)'; ctx.fillRect(0, 0, W, H);
     const v = ctx.createRadialGradient(CX, H * .45, 200, CX, H * .45, 1200); v.addColorStop(0, 'rgba(0,10,26,0)'); v.addColorStop(1, 'rgba(0,10,26,.7)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   } else {
-    let g = ctx.createLinearGradient(0, 0, 0, 520); g.addColorStop(0, 'rgba(0,14,34,.82)'); g.addColorStop(1, 'rgba(0,14,34,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 520);
+    let g = ctx.createLinearGradient(0, 0, 0, 640); g.addColorStop(0, 'rgba(0,14,34,.9)'); g.addColorStop(.5, 'rgba(0,14,34,.72)'); g.addColorStop(1, 'rgba(0,14,34,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 640);
     g = ctx.createLinearGradient(0, H * .3, 0, H); g.addColorStop(0, 'rgba(0,14,34,0)'); g.addColorStop(.3, 'rgba(0,14,34,.62)'); g.addColorStop(.55, 'rgba(0,14,34,.88)'); g.addColorStop(1, 'rgba(0,14,34,.97)'); ctx.fillStyle = g; ctx.fillRect(0, H * .3, W, H);
   }
   grain(.05);
@@ -248,16 +260,18 @@ function photoBg(T, img, dark) {
 /* ---------- the fixed parts: lockup, bottom line, partners ---------- */
 function lockup(T) {
   enter(T, .1, () => {
-    const y = SAFE_T + 4, hJ = 74, hS = 114, h7 = 98;
+    const y = SAFE_T + 2, hJ = 74, hS = 114, h7 = 146, mid = y + h7 / 2;
     const wP = hJ * A.jcip.width / A.jcip.height, wC = hJ * A.jci.width / A.jci.height, wS = hS * A.sal.width / A.sal.height, w7 = h7 * A.g79.width / A.g79.height;
-    const gap = 36, div = 36, total = wP + gap + wC + div * 2 + 2 + wS + 30 + w7;
-    let x = CX - total / 2; const mid = y + hS / 2;
-    ctx.save(); shadow('rgba(0,0,0,.35)', 14, 0, 2);
+    const gap = 36, div = 36, total = wP + gap + wC + div * 2 + 2 + wS + 32 + w7;
+    let x = CX - total / 2;
+    ctx.save(); shadow('rgba(0,0,0,.45)', 16, 0, 2);
     ctx.drawImage(A.jcip, x, mid - hJ / 2 - 4, wP, hJ); x += wP + gap;
     ctx.drawImage(A.jci, x, mid - hJ / 2 - 4, wC, hJ); x += wC + div;
-    noShadow(); ctx.fillStyle = foil(mid - 56, mid + 56); ctx.fillRect(x, mid - 56, 2, 112); x += 2 + div;
-    shadow('rgba(0,0,0,.35)', 14, 0, 2); ctx.drawImage(A.sal, x, y, wS, hS); x += wS + 30; noShadow();
-    drawShiny(T, A.g79, x, mid - h7 / 2, w7, h7);
+    noShadow(); ctx.fillStyle = foil(mid - 60, mid + 60); ctx.fillRect(x, mid - 60, 2, 120); x += 2 + div;
+    shadow('rgba(0,0,0,.45)', 16, 0, 2); ctx.drawImage(A.sal, x, mid - hS / 2, wS, hS); x += wS + 32; noShadow();
+    const k = w7 / A.g79.width, p = A.c79.pad * k;
+    ctx.drawImage(A.c79, x - p, mid - h7 / 2 - p, A.c79.width * k, A.c79.height * k);
+    drawShiny(T, A.c79.gold, x, mid - h7 / 2, w7, h7);
     ctx.restore();
   }, 0);
 }
@@ -455,7 +469,7 @@ function renderCore(T = 99) {
   if (k !== 'moment') twinkles(T);
   const box = partnerBox();
   const sigTop = signature(T, (box ? box.y : SAFE_B) - 30);
-  KINDS[k](T, SAFE_T + 176, sigTop - 34);
+  KINDS[k](T, SAFE_T + 196, sigTop - 34);
   lockup(T);
   partnersCard(T, box);
   if (guides && !recording) drawGuides();
@@ -583,7 +597,7 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classLis
   const day = Math.floor(Date.now() / 864e5); // the partners strip changes when a partner is added
   const [g79, jci, jcip, sal, partners, sample] = await Promise.all(['logos/Gold-79.png', 'logos/JCI-Cebu-white.png', 'logos/JCI-Philippines-white.png', 'logos/SALAMAT-logo-white.png', 'assets/partner-footer.png?d=' + day, 'assets/story-sample.jpg'].map(s => loadImg(s).catch(() => null)));
   A.g79 = trim(g79); A.jci = trim(jci); A.jcip = trim(jcip); A.sal = trim(sal); A.partners = partners; A.sample = sample;
-  A.wm79 = tint(A.g79, '#00102a');
+  A.wm79 = tint(A.g79, '#00102a'); A.c79 = crisp79(A.g79);
   const q = new URLSearchParams(location.search);
   if (KINDS[q.get('kind')]) state.kind = q.get('kind');
   if (['midnight', 'foil', 'star'].includes(q.get('look'))) state.look = q.get('look');
