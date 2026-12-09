@@ -22,7 +22,7 @@ function daysToGo() { // counted on the Cebu calendar, not the phone's
 }
 
 // the 'kicker' and 'name' inputs are shared on the form but kept per kind in state
-const KICK = { moment: 'mkick', announce: 'akick', spot: 'skick', salamat: 'tkick' }, NAME = { spot: 'sname', salamat: 'tname' };
+const KICK = { moment: 'mkick', announce: 'akick', spot: 'skick', salamat: 'tkick', frame: 'fkick' }, NAME = { spot: 'sname', salamat: 'tname' };
 const DEFAULTS = {
   moment: { mkick: 'Live from Mactan Expo', head: 'Our 79th year begins tonight', sub: '79th Induction and Turnover Ceremonies' },
   announce: { akick: 'Saturday, 12 December', word: 'Tonight', atitle: '79th Induction and Turnover Ceremonies', details: '# Ceremonies start\n7:00 PM\n\n# Venue\nMactan Expo, Mactan Newtown' },
@@ -30,6 +30,7 @@ const DEFAULTS = {
   spot: { skick: 'Guest of Honour', sname: 'Full Name', role: 'Title or office\nOrganization' },
   salamat: { tkick: 'Our 2027 Partner', tname: 'Partner Name', tline: 'for saying yes to JCI Cebu’s 79th year.' },
   quote: { quote: 'Type the line here, the way they said it.', qname: 'Full Name', qrole: 'Role, JCI Cebu' },
+  frame: { fkick: 'See you on 12 December', fhead: 'I’ll be there' },
 };
 const STARTS = { // wording only, never facts
   moment: {
@@ -47,6 +48,12 @@ const STARTS = { // wording only, never facts
     'Guest of Honour': { skick: 'Guest of Honour' }, 'Inducting Officer': { skick: 'Inducting Officer' }, 'Keynote Speaker': { skick: 'Keynote Speaker' },
     'Host': { skick: 'Master of Ceremonies' }, 'Performer': { skick: 'Performing Live' }, '2027 Board': { skick: '2027 Board of Directors' },
   },
+  frame: {
+    'I’ll be there': DEFAULTS.frame,
+    'Proud member': { fkick: 'JCI Cebu · Our 79th year', fhead: 'Proud Jaycee' },
+    'Inducted': { fkick: 'JCI Cebu · Our 79th year', fhead: 'Inducted tonight' },
+    'Salamat': { fkick: 'JCI Cebu · 79 years', fhead: 'SALAMAT' },
+  },
   salamat: {
     'Partner': { tkick: 'Our 2027 Partner', tline: 'for saying yes to JCI Cebu’s 79th year.' },
     'Guest': { tkick: 'Thank you for coming', tline: 'for celebrating our 79th Induction with us.' },
@@ -60,6 +67,7 @@ const HINTS = {
   spot: 'Goes in the gold arch. One person, from the waist up.',
   salamat: 'Goes in the gold circle when no logo is picked.',
   quote: 'Optional. A small round photo of the person.',
+  frame: 'Your own photo goes inside the gold frame. A selfie or a portrait works best; move and zoom it below.',
 };
 const PARTNERS = [ // files in assets/partners/ (the same set as the main maker's picker)
   ['aznar.png', 'Aznar Shipping'], ['levelup.jpg', 'Level Up Talent Solutions'], ['travelbee.png', 'Travelbee'], ['bighotel.png', 'BIG Hotel'],
@@ -458,16 +466,44 @@ function drawQuote(T, top, bot) {
 }
 
 /* ---------- render ---------- */
-const KINDS = { moment: drawMoment, announce: drawAnnounce, count: drawCount, spot: drawSpot, salamat: drawSalamat, quote: drawQuote };
-function photoFor() { return images.photo || (state.kind === 'moment' && state.useSample ? A.sample : null); }
+/* ---------- the frame (our own twibbon) ---------- */
+// dark at the top for the logos, dark at the bottom for the words, the photo shows through the middle.
+// clear=true leaves everything else transparent: that PNG is the one to upload to Twibbonize.
+function frameOverlay() {
+  let g = ctx.createLinearGradient(0, 0, 0, 640); g.addColorStop(0, 'rgba(0,14,34,.94)'); g.addColorStop(.45, 'rgba(0,14,34,.7)'); g.addColorStop(1, 'rgba(0,14,34,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 640);
+  g = ctx.createLinearGradient(0, H * .56, 0, H); g.addColorStop(0, 'rgba(0,14,34,0)'); g.addColorStop(.4, 'rgba(0,14,34,.78)'); g.addColorStop(.7, 'rgba(0,14,34,.95)'); g.addColorStop(1, 'rgba(0,14,34,.98)');
+  ctx.fillStyle = g; ctx.fillRect(0, H * .56, W, H * .44);
+  // a double gold frame with small diamonds at the corners
+  ctx.save(); ctx.strokeStyle = foil(0, H); ctx.lineWidth = 4; ctx.strokeRect(30, 30, W - 60, H - 60);
+  ctx.globalAlpha = .7; ctx.lineWidth = 1.5; ctx.strokeRect(48, 48, W - 96, H - 96); ctx.globalAlpha = 1;
+  ctx.fillStyle = foil(0, H);
+  for (const [x, y] of [[30, 30], [W - 30, 30], [30, H - 30], [W - 30, H - 30]]) { ctx.beginPath(); ctx.moveTo(x, y - 16); ctx.lineTo(x + 16, y); ctx.lineTo(x, y + 16); ctx.lineTo(x - 16, y); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function drawFrame(T, top, bot) {
+  const k = (state.fkick || '').toUpperCase(), hd = fit(state.fhead || '', 170, 900, 2, 600, SERIF, 'italic');
+  const lh = hd.fs * .98, hH = hd.lines.length * lh, y0 = bot - hH - (k ? 70 : 0);
+  if (k) enter(T, .35, () => { F(700, 28); ctx.fillStyle = '#e9d58e'; ctext(k, CX, y0 + 20, 28 * .22); });
+  enter(T, .55, () => goldText(T, hd.lines, hd.fs, lh, y0 + (k ? 70 : 0) + hd.fs * .78, SERIF, 600, 'italic'));
+}
+
+const KINDS = { moment: drawMoment, announce: drawAnnounce, count: drawCount, spot: drawSpot, salamat: drawSalamat, quote: drawQuote, frame: drawFrame };
+function photoFor() { return images.photo || ((state.kind === 'moment' || state.kind === 'frame') && state.useSample ? A.sample : null); }
+let clear = false; // true while exporting the empty frame for Twibbonize
 function renderCore(T = 99) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; noShadow(); ctx.textBaseline = 'alphabetic';
   const k = state.kind, p = photoFor();
-  if (k === 'moment') { if (p) photoBg(T, p, false); else background(); }
+  if (k === 'frame') {
+    if (clear) ctx.clearRect(0, 0, W, H);
+    else { ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H); if (p) cover(p, 0, 0, W, H, state.px / 100, state.py / 100, state.pz / 100 * (still(T) ? 1 : 1 + .07 * clamp(T / DUR, 0, 1))); else background(); }
+    frameOverlay();
+  }
+  else if (k === 'moment') { if (p) photoBg(T, p, false); else background(); }
   else if (k === 'announce' && p) photoBg(T, p, true);
   else background();
-  if (k !== 'moment') twinkles(T);
-  const box = partnerBox();
+  if (k !== 'moment' && k !== 'frame') twinkles(T);
+  const box = k === 'frame' ? null : partnerBox(); // a twibbon is a member's own photo: no partners card on it
   const sigTop = signature(T, (box ? box.y : SAFE_B) - 30);
   KINDS[k](T, SAFE_T + 196, sigTop - 34);
   lockup(T);
@@ -484,7 +520,7 @@ function syncMini() { if (!$('#dock').hidden) { const m = mini.getContext('2d');
 function render() { try { renderCore(); } catch (e) { console.error(e); } syncMini(); if (window.Draft) Draft.soon(); }
 
 /* ---------- form ---------- */
-const FIELDS = ['kicker', 'head', 'sub', 'word', 'atitle', 'details', 'days', 'clabel', 'cline', 'name', 'role', 'tline', 'quote', 'qname', 'qrole', 'px', 'py', 'pz', 'sig'];
+const FIELDS = ['fhead', 'kicker', 'head', 'sub', 'word', 'atitle', 'details', 'days', 'clabel', 'cline', 'name', 'role', 'tline', 'quote', 'qname', 'qrole', 'px', 'py', 'pz', 'sig'];
 const keyOf = n => n === 'kicker' ? KICK[state.kind] : n === 'name' ? NAME[state.kind] : n;
 function fill() {
   for (const n of FIELDS) { const el = form.elements[n], k = keyOf(n); if (el && k) el.value = state[k] ?? ''; }
@@ -546,6 +582,11 @@ $('#logoX').onclick = () => { images.logo = null; state.logoKey = ''; markPicked
 /* ---------- save ---------- */
 const fileName = ext => `jci-cebu-story-${state.kind}-${new Date().toISOString().slice(0, 10)}.${ext}`;
 async function jpg() { const g = guides; guides = false; renderCore(); const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', .93)); guides = g; render(); return b; }
+$('#frameDl').onclick = async () => {
+  const g = guides; guides = false; clear = true; renderCore();
+  const b = await new Promise(r => cv.toBlob(r, 'image/png')); clear = false; guides = g; render();
+  PhoneSave.save([new File([b], 'jci-cebu-79th-story-frame-twibbonize.png', { type: 'image/png' })], toast);
+};
 $('#dl').onclick = async () => PhoneSave.save([new File([await jpg()], fileName('jpg'), { type: 'image/jpeg' })], toast);
 if (navigator.canShare && navigator.canShare({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] })) {
   const s = $('#share'); s.hidden = false;
@@ -603,7 +644,7 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classLis
   if (['midnight', 'foil', 'star'].includes(q.get('look'))) state.look = q.get('look');
   const d = window.Draft ? await Draft.get('story') : null;
   if (d && d.state) {
-    state = { ...state, ...d.state }; images.photo = await Draft.imgOf(d.photo); images.logo = await Draft.imgOf(d.logo);
+    state = { ...state, ...d.state }; if (KINDS[q.get('kind')]) state.kind = q.get('kind'); images.photo = await Draft.imgOf(d.photo); images.logo = await Draft.imgOf(d.logo);
     if (images.photo) $('#photoNote').dataset.name = 'Your photo from last time';
     applyKind(); markPicked(); render(); Draft.banner(d.at, 'story'); return;
   }

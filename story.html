@@ -103,6 +103,7 @@ dialog#peek .actions{justify-content:center}
       <button class="primary" id="dl" type="button">⬇ Download story</button>
       <button id="vid" type="button" hidden>🎬 Moving story (8 s)</button>
       <button id="share" type="button" hidden>Share</button>
+      <button id="frameDl" type="button" data-only="frame" hidden>🖼 Empty frame (PNG for Twibbonize)</button>
     </div>
     <div class="prog" id="prog" hidden><i></i></div>
     <p class="vidnote" id="vidNote" hidden></p>
@@ -119,6 +120,7 @@ dialog#peek .actions{justify-content:center}
         <label><input type="radio" name="kind" value="spot"><span><b>Spotlight</b><small>One person in the gold arch.</small></span></label>
         <label><input type="radio" name="kind" value="salamat"><span><b>SALAMAT</b><small>Thank a partner, guest or volunteer.</small></span></label>
         <label><input type="radio" name="kind" value="quote"><span><b>Quote</b><small>A line someone said, with their name.</small></span></label>
+        <label><input type="radio" name="kind" value="frame"><span><b>Frame</b><small>Your own photo in the 79th frame. Like Twibbonize, no app needed.</small></span></label>
       </div>
     </fieldset>
 
@@ -137,7 +139,9 @@ dialog#peek .actions{justify-content:center}
       <legend>3 · Your words</legend>
       <div class="starts" id="starts" aria-label="Quick starts"></div>
 
-      <label data-only="moment announce spot salamat">Small line on top <small>gold capitals, optional</small>
+      <label data-only="frame">Big line <small>two lines at most</small>
+        <input name="fhead" maxlength="40"></label>
+      <label data-only="moment announce spot salamat frame">Small line on top <small>gold capitals, optional</small>
         <input type="text" name="kicker" maxlength="40"></label>
 
       <label data-only="moment">Headline <small>three lines at most</small>
@@ -212,6 +216,6 @@ dialog#peek .actions{justify-content:center}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="save.js?v=1"></script>
 <script src="draft.js?v=1"></script>
-<script src="story.js?v=2"></script>
+<script src="story.js?v=4"></script>
 </body>
 </html>
