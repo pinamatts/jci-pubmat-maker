@@ -65,7 +65,7 @@ const PARTNER_LOGOS = [
   ['morningmart.jpg', 'Morning Mart Philippines'], ['java.jpg', 'Java Photography & Film'], ['vans.jpg', 'Vanstravel Tourism'], ['openmic.jpg', 'Open Mic Acoustic Lounge'],
   ['vensu.jpg', 'Vensu PH'], ['jcijapan.png', 'JCI Japan'], ['ganaeat.png', 'Gana Eat'], ['sdh.png', 'Static Data Hosting'],
   ['sante.jpg', 'Santé Barley'], ['ara.jpg', 'ARA Digital Printing Services'], ['legalize.png', 'LegalizePH'], ['neri.jpg', 'Neri Audio'],
-  ['sandoni.png', 'Sandoni'], ['djryss.png', 'DJ Ryss'], ['dgx.png', 'DGX Embroidery King'], ['jsu.png', 'JSU Financial Advisory Service'], ['5ft.png', '5ft Cebu'],
+  ['sandoni.png', 'Sandoni'], ['djryss.png', 'DJ Ryss'], ['dgx.png', 'DGX Embroidery King'], ['jsu.png', 'JSU Financial Advisory Service'], ['5ft.png', '5ft Cebu'],, ['selecta.png', 'Selecta Ice Cream']
 ];
 let state = { ...EXAMPLE };
 const images = { hero: null, rec: null, logos: [], photos: [], set: [], nphoto: null }; // set: the project-done photo set [{img, fy, z}]
