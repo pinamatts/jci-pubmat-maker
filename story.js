@@ -76,6 +76,7 @@ const PARTNERS = [ // files in assets/partners/ (the same set as the main maker'
   ['vensu.jpg', 'Vensu PH'], ['vans.jpg', 'Vanstravel Tourism'], ['openmic.jpg', 'Open Mic Acoustic Lounge'], ['legalize.png', 'LegalizePH'], ['ganaeat.png', 'Gana Eat'],
   ['jcijapan.png', 'JCI Japan'], ['sdh.png', 'Static Data Hosting'], ['neri.jpg', 'Neri Audio'],
   ['sante.jpg', 'Santé Barley'], ['sandoni.png', 'Sandoni'], ['djryss.png', 'DJ Ryss'], ['dgx.png', 'DGX Embroidery King'], ['5ft.png', '5ft Cebu'],
+  ['selecta.png', 'Selecta Ice Cream'], ['inspirex.png', 'InspireX Philippines'],
 ];
 
 let state = { kind: 'moment', look: 'midnight', sig: 'induction', partners: true, px: 50, py: 45, pz: 100, useSample: true, logoKey: '', days: daysToGo() };
