@@ -172,7 +172,7 @@
     opener = btn; await fresh(); q('#guide').showModal(); if (paste) pasteStep(); else go(0);
   }
   function pasteStep(val = '') {
-    const b = head('Paste what you have', 0), t = el('textarea', { rows: 9, value: val, placeholder: 'Sound bath at Dawata Wellness\nJanuary 17, 5pm to 7pm\nWear something comfortable' }); t.setAttribute('aria-label', 'Your project details');
+    const b = head('Paste what you have', 0), t = el('textarea', { rows: 9, value: val, placeholder: 'Coastal clean-up at (your venue)\nJanuary 17, 7am to 10am\nWear the white community shirt' }); t.setAttribute('aria-label', 'Your project details');
     b.append(el('p', { textContent: 'A GC message, a caption or part of your proposal. The maker picks out the name, date, time, venue and outfit.' }), t);
     q('#gBack').textContent = 'Close'; q('#gBack').onclick = close; const n = q('#gNext'); n.hidden = false; n.textContent = 'Read it';
     n.onclick = () => { if (!t.value.trim()) { toast('Paste something first'); t.focus(); return; } raw = t.value; take(parseDetails(raw)); found(); }; t.focus({ preventScroll: true });
@@ -221,9 +221,13 @@
     const b = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     return location.origin + location.pathname + '#p=' + b;
   }
+  // short links (#sound-bath). This file is public: never put an unconfirmed venue, date or partner in here.
+  const READY = {
+    'sound-bath': { chip: 'Project proposal', kicker: 'JCI Cebu wellness project', h1: 'Floating', h2: 'Sound Bath', theme: 'navy', layout: 'full', lead: 'Lie back on the water, close your eyes and let the sound of the bowls do the rest.', band: 'Presented to the', bandHi: 'Board of Directors', hashtag: 'FloatingSoundBath', scene: 'bowls', dTbc: true, vTbc: true },
+  };
   async function openShared() {
-    const m = location.hash.match(/^#p=([\w-]+)$/); if (!m) return false;
-    let o; try { o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch { toast('That link is incomplete. Ask for it again.'); return false; }
+    const key = location.hash.slice(1).toLowerCase(), m = location.hash.match(/^#p=([\w-]+)$/), ready = Object.hasOwn(READY, key) ? READY[key] : null; if (!m && !ready) return false;
+    let o = ready; if (!o) try { o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch { toast('That link is incomplete. Ask for it again.'); return false; }
     if (!o || typeof o !== 'object') return false;
     const s = { ...BLANK }; for (const k of TEXT) if (typeof o[k] === 'string') s[k] = o[k].slice(0, 240); for (const k of FLAG) s[k] = o[k] === true; for (const k of NUM) if (Number.isFinite(o[k])) s[k] = Math.min(250, Math.max(0, o[k]));
     if (!Object.hasOwn(THEMES, s.theme)) s.theme = 'sky'; if (!['full', 'poster', 'split'].includes(s.layout)) s.layout = 'split'; if (!SCENES.some(x => x[0] === s.scene)) s.scene = '';
