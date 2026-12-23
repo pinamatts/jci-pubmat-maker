@@ -89,7 +89,32 @@ details{border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
 summary{cursor:pointer;font-weight:700;min-height:28px}
 .starts{display:flex;flex-wrap:wrap;gap:8px}
 .starts button{padding:8px 12px;min-height:40px;font-size:14px;border-radius:999px}
-.intro-s{display:none}
+.begin{display:grid;gap:10px;margin:16px 0 0;grid-template-columns:1fr 1fr;max-width:640px}
+.go{flex-direction:column;align-items:flex-start;gap:2px;padding:14px 18px;text-align:left}
+.go b{font-size:18px;letter-spacing:-.01em} .go small{font-weight:500;font-size:13.5px;color:var(--mute)} .go.primary{background:#0079b0;border-color:#0079b0} .go.primary small{color:#fff}
+.more{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px} .more a{color:#bcd3f2;font-weight:600;font-size:14.5px;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.scenes button{flex-direction:column;gap:6px;padding:6px 6px 9px;font-size:12.5px;line-height:1.2;text-align:center;justify-content:flex-start;border-width:2px}
+.scenes img{width:100%;height:auto;aspect-ratio:1;border-radius:8px;display:block;object-fit:cover}
+.scenes button[aria-pressed=true],.looks button[aria-pressed=true]{border-color:var(--yellow);background:#1d2f5e}
+.mute{opacity:.55}
+.ready{margin:14px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px} .ready b{display:block;font-size:15px}
+.ready ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px} .ready li button{width:100%;font-weight:600;font-size:14px;text-align:left;padding:9px 12px;border-radius:10px}
+.ready.ok{border-color:#2f7f7f} .ready.ok b{color:#8fdede}
+dialog.gd{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(620px,100vw);max-width:100vw;max-height:min(860px,100dvh);border-radius:20px;overflow:hidden}
+dialog.gd::backdrop{background:rgba(4,8,22,.78)}
+dialog.gd[open]{display:flex;flex-direction:column}
+.gh{display:flex;align-items:center;gap:12px;padding:12px 12px 10px 20px} .gh progress{flex:1;height:6px;border:0;border-radius:6px;overflow:hidden;background:var(--panel2)} .gh progress::-webkit-progress-bar{background:var(--panel2)} .gh progress::-webkit-progress-value{background:var(--teal)} .gh progress::-moz-progress-bar{background:var(--teal)}
+.gh span{font-size:13.5px;color:var(--mute);font-weight:600} .gh button{margin-left:auto;min-width:44px;justify-content:center;background:none;border-color:transparent;font-size:20px}
+.gb{flex:1;overflow:auto;padding:8px 20px 20px;display:grid;gap:16px;align-content:start;overscroll-behavior:contain}
+.gb h2{margin:0;font-size:25px;line-height:1.2;letter-spacing:-.02em;text-wrap:balance} .gb h2:focus{outline:none} .gb p{margin:0;color:var(--mute)} .gb label{font-size:15px}
+.gb input[type=text].xl{font-size:20px;font-weight:700;padding:14px} .gb textarea{min-height:150px}
+.gf{display:flex;gap:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)} .gf .primary{flex:1;justify-content:center;font-size:17px;background:#0079b0;border-color:#0079b0}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px} .kinds button{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-width:2px} .kinds img{width:100%;height:74px;object-fit:cover;display:block} .kinds span{padding:9px 12px 11px;font-size:15px;line-height:1.25} .kinds button[aria-pressed=true]{border-color:var(--yellow)}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px} .looks button{flex-direction:column;gap:6px;padding:6px 6px 8px;font-size:12.5px;border-width:2px} .looks canvas{width:100%;height:auto;aspect-ratio:4/5;border-radius:7px;display:block;background:#fff}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px} .choice label{display:block;cursor:pointer} .choice input{position:absolute;opacity:0} .choice span{display:block;border:2px solid var(--line);border-radius:12px;background:var(--panel2);padding:11px 13px;height:100%} .choice b{display:block} .choice small{display:block} .choice input:checked+span{border-color:var(--yellow);background:#1d2f5e} .choice input:focus-visible+span{outline:3px solid var(--yellow);outline-offset:2px}
+.found{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel)} .found li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line)} .found li:first-child{border-top:0} .found span{color:var(--mute);font-size:14px} .found .no{color:#f2cf5b;font-weight:600}
+@media (max-width:640px){dialog.gd{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0} .go{padding:12px 14px} .go b{font-size:16px} .go small{font-size:12.5px} .gb h2{font-size:23px} .kinds{grid-template-columns:1fr 1fr} .looks{gap:8px}}
 /* phone: a bar that keeps the pubmat and Download in reach while you fill in the form */
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .icons label{display:block;cursor:pointer}
@@ -107,7 +132,6 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 @media (min-width:900px){.dock{display:none}}
 @media (max-width:899px){
   body.docked{padding-bottom:84px} body.docked .toast{bottom:96px}
-  .intro-l{display:none} .intro-s{display:block}
   header h1{font-size:22px}
   .modes{grid-template-columns:1fr 1fr} .modes span{padding:10px} .modes b{font-size:14.5px} .modes small{font-size:12px}
   .pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -123,11 +147,12 @@ dialog#peek .actions{justify-content:center}
 <body>
 <header>
   <h1>JCI Cebu Pubmat Maker</h1>
-  <p class="intro-s">Fill in the form and download a pubmat in our 79th-year style. The logos and partner footer are built in.</p>
-  <p class="intro-l">Make an <strong>announcement</strong> before your project, a <strong>notice or reminder</strong> for the board or the members (no photo needed), a <strong>project done</strong> photo set after it (every photo framed the same, posted as one album), a single <strong>recap card</strong>, or the <strong>BOD meeting attendance</strong> for the GC. Fill in the form and download a pubmat in our 79th-year style. The 2027 logo line-up, the partner footer and our 79th-year theme, <strong>SALAMAT: Gratitude in Motion</strong>, are built in.</p>
-  <p><a href="logos.html" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none">🎨 Official 2027 logos, and where to place them →</a></p>
-  <p><a href="induction.html" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;background:#c9ab4f;border:1px solid #c9ab4f;color:#1a1503;font-weight:800;text-decoration:none">✨ Posting about the 79th Induction? Use the induction maker →</a></p>
-  <p><a href="story.html" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;background:#0a2850;border:1px solid #c9ab4f;color:#f1f4fa;font-weight:800;text-decoration:none">📱 Making a Facebook or Instagram story? Use the 79th Story Maker →</a></p>
+  <p>Answer a few questions and your pubmat is done. The logos, partner footer and our 79th-year theme, SALAMAT: Gratitude in Motion, are already in place.</p>
+  <div class="begin">
+    <button type="button" class="primary go" id="gStart"><b>Help me make it</b><small>6 quick questions, no design needed</small></button>
+    <button type="button" class="go" id="gPaste"><b>Paste my details</b><small>from your GC message or proposal</small></button>
+  </div>
+  <nav class="more" aria-label="Other makers"><a href="logos.html">2027 logos</a><a href="induction.html">Induction maker</a><a href="story.html">Story maker</a></nav>
 </header>
 <main>
   <section class="preview" aria-label="Preview">
@@ -137,7 +162,10 @@ dialog#peek .actions{justify-content:center}
       <button id="share" type="button" hidden>Share</button>
       <button id="copyImg" type="button" hidden>Copy pubmat</button>
       <button id="copy" type="button">Copy caption</button>
+      <button id="dlStory" type="button">Story size</button>
+      <button id="copyLink" type="button">Copy link for my co-chair</button>
     </div>
+    <div class="ready" id="ready" aria-live="polite"></div>
     <p class="note">1080 × 1350, ready for Facebook and Instagram. Photos stay on your phone; nothing is uploaded.</p>
   </section>
 
@@ -202,12 +230,17 @@ dialog#peek .actions{justify-content:center}
           <button type="button" data-start="oti">Recruitment (OTI)</button>
           <button type="button" data-start="call">Call for volunteers</button>
           <button type="button" data-start="fellowship">Fellowship</button>
+          <button type="button" data-start="wellness">Wellness</button>
+          <button type="button" data-start="health">Health</button>
+          <button type="button" data-start="environment">Environment</button>
+          <button type="button" data-start="sports">Sports</button>
+          <button type="button" data-start="business">Business</button>
         </div></div>
       <label>Project label <small>the dark pill at the top</small><input type="text" name="chip" maxlength="32"></label>
       <label>Small line above the title<input type="text" name="kicker" maxlength="40"></label>
       <div class="row">
-        <label>Title, line 1<input type="text" name="h1" maxlength="18"></label>
-        <label>Title, line 2 <small>shown in colour</small><input type="text" name="h2" maxlength="18"></label>
+        <label>Title, line 1<input type="text" name="h1" maxlength="28"></label>
+        <label>Title, line 2 <small>shown in colour</small><input type="text" name="h2" maxlength="28"></label>
       </div>
       <label data-only="announce">Short invitation <small>one or two sentences under the title; leave empty to hide</small><textarea name="lead" rows="2" style="min-height:70px" maxlength="150"></textarea></label>
       <label data-only="announce">Points <small>up to 4, one per line, e.g. what a volunteer will do; leave empty to hide</small><textarea name="pts" rows="4" style="min-height:110px" maxlength="240"></textarea></label>
@@ -235,6 +268,7 @@ dialog#peek .actions{justify-content:center}
     <fieldset data-only="announce">
       <legend>Layout</legend>
       <div class="modes" role="radiogroup">
+        <label><input type="radio" name="layout" value="full"><span><b>Full picture</b><small>the picture fills the card, the words sit over it</small></span></label>
         <label><input type="radio" name="layout" value="split"><span><b>Photo on the side</b><small>title on the left, tilted photo on the right</small></span></label>
         <label><input type="radio" name="layout" value="poster"><span><b>Big photo on top</b><small>the photo across the top, the title across the full width</small></span></label>
       </div>
@@ -252,10 +286,12 @@ dialog#peek .actions{justify-content:center}
         <label data-only="announce bodm notice">Starts<input type="time" name="t1"></label>
         <label data-only="announce notice">Ends<input type="time" name="t2"></label>
       </div>
+      <label class="switch" data-only="announce"><input type="checkbox" name="dTbc" switch> The date is not final yet</label>
       <label data-only="notice">Word above the date <small>e.g. Deadline, Until, Date, Schedule</small><input type="text" name="nWhen" maxlength="18" list="whens"></label>
       <datalist id="whens"><option value="Deadline"><option value="Until"><option value="Date"><option value="Schedule"><option value="On or before"></datalist>
       <label>Venue<input type="text" name="venue" maxlength="60"></label>
       <label>Area or city<input type="text" name="area" maxlength="60"></label>
+      <label class="switch" data-only="announce"><input type="checkbox" name="vTbc" switch> The venue is not final yet</label>
       <label data-only="announce">Meeting place <small>where the team meets before going; leave empty to hide</small><input type="text" name="meet" maxlength="60"></label>
       <label data-only="announce">Outfit <small>leave empty to hide</small><input type="text" name="outfit" maxlength="34"></label>
     </fieldset>
@@ -323,6 +359,7 @@ dialog#peek .actions{justify-content:center}
       <legend><span data-only="announce">Main photo</span><span data-only="recap">Group photo</span></legend>
       <p class="note" data-only="recap" style="margin:0">One photo of everyone who joined, like every chapter's post-op. Check that everyone in it is OK to post.</p>
       <div class="file"><label>Photo<input type="file" id="heroIn" accept="image/*"></label></div>
+      <div data-only="announce"><p class="note" style="margin:0 0 8px">No photo yet? Tap a ready background. These are drawings, so change to a real photo when you have one.</p><div class="scenes" id="scenes"></div></div>
       <div class="row">
         <label>Zoom<input type="range" name="hz" min="100" max="250"></label>
         <label>Left / right<input type="range" name="hx" min="0" max="100"></label>
@@ -330,8 +367,9 @@ dialog#peek .actions{justify-content:center}
       </div>
     </fieldset>
 
-    <fieldset data-only="announce">
+    <fieldset data-only="announce" id="recSet">
       <legend>Second photo panel</legend>
+      <p class="note" style="margin:0">Not used in the Full picture layout.</p>
       <label class="switch"><input type="checkbox" name="recOn" switch> Show the second photo</label>
       <p class="note" id="recNote" style="margin:0" hidden>In the Big photo layout, the second photo sits as a small tilted photo with its small label. The heading and text are not shown.</p>
       <div class="file"><label>Photo<input type="file" id="recIn" accept="image/*"></label></div>
@@ -369,10 +407,16 @@ dialog#peek .actions{justify-content:center}
   <canvas id="big" width="1080" height="1350" role="img" aria-label="Pubmat preview"></canvas>
   <div class="actions"><button type="button" class="primary" id="peekDl">⬇ Download</button><button type="button" id="peekClose">Back to the form</button></div>
 </dialog>
+<dialog class="gd" id="guide" aria-labelledby="gT">
+  <div class="gh"><progress id="gP" max="6" value="1" aria-hidden="true"></progress><span id="gN"></span><button type="button" id="gX" aria-label="Close">✕</button></div>
+  <div class="gb" id="gB"></div>
+  <div class="gf"><button type="button" id="gBack">Back</button><button type="button" class="primary" id="gNext">Next</button></div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="save.js?v=1"></script>
 <script src="draft.js?v=1"></script>
-<script src="app.js?v=draft1"></script>
+<script src="guide.js?v=1"></script>
+<script src="app.js?v=guide1"></script>
 </body>
 </html>

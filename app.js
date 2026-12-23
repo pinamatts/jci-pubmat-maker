@@ -28,6 +28,7 @@ const EXAMPLE = {
   date: '2026-11-22', t1: '07:30', t2: '12:30', venue: 'Tabunok Central Elementary School', area: 'Tabunok, Talisay City', meet: '', outfit: 'White Community Shirt',
   partners: 'My Mountain Mover and its Greater Heights Foundation', pLabel: 'In partnership with',
   hz: 100, hx: 50, hy: 35, tag: 'Gratitude in motion', lead: '', pts: '', layout: 'split',
+  scene: '', dTbc: false, vTbc: false,
   recOn: true, ry: 30, rLabel: 'On the record', rTitle: 'From San Remigio\nto Tabunok.', rBody: 'Our Impact Immersion went north in May 2025. This Sunday, it comes to Talisay City.',
   band: 'See you in', bandHi: 'Tabunok!', hashtag: 'ImpactImmersion',
 };
@@ -37,6 +38,7 @@ const BLANK = {
   date: '', t1: '', t2: '', venue: '', area: '', meet: '', outfit: '', partners: '', pLabel: 'In partnership with',
   hz: 100, hx: 50, hy: 40, tag: 'Gratitude in motion', recOn: false, ry: 40, rLabel: 'On the record', rTitle: '', rBody: '',
   band: 'See you', bandHi: 'there!', hashtag: 'JCICebu', pname: '', pill: '', lead: '', pts: '', layout: 'split',
+  scene: '', dTbc: false, vTbc: false, // scene: a ready-made background; the two flags say "not final yet"
 };
 
 // Post-op example: the San Remigio Impact Immersion group photo (May 2025). No numbers: only real counts go on.
@@ -56,8 +58,15 @@ const STARTS = {
   training:   { chip: 'Training', kicker: 'JCI Cebu training', band: 'See you', bandHi: 'there!' },
   oti:        { chip: 'Recruitment', kicker: 'JCI Cebu · open to non-members', h1: 'Opportunity', h2: 'to Impact', band: 'Bring a', bandHi: 'friend!', hashtag: 'OpportunityToImpact' },
   call:       { chip: 'Call for volunteers', kicker: 'JCI Cebu', band: 'Message us to', bandHi: 'join!' },
+  wellness:   { chip: 'Wellness', kicker: 'JCI Cebu wellness project', band: 'See you', bandHi: 'there!' },
+  health:     { chip: 'Health', kicker: 'JCI Cebu health project', band: 'See you', bandHi: 'there!' },
+  environment: { chip: 'Environment', kicker: 'JCI Cebu environment project', band: 'See you', bandHi: 'there!' },
+  sports:     { chip: 'Sports', kicker: 'JCI Cebu sports day', band: 'See you', bandHi: 'there!' },
+  business:   { chip: 'Business', kicker: 'JCI Cebu business event', band: 'See you', bandHi: 'there!' },
   fellowship: { chip: 'Fellowship', kicker: 'JCI Cebu fellowship night', band: 'See you', bandHi: 'there!' },
 };
+// Ready-made backgrounds (drawn by tools/scenes, not photos of a real place): name, label, best up/down position
+const SCENES = [['bowls', 'Singing bowls', 40], ['water', 'Night water', 40], ['coast', 'Sea and shore', 60], ['sunrise', 'Sunrise', 55], ['lights', 'Evening lights', 50], ['ripple', 'JCI ripple', 10]];
 // Confirmed 2027 partners (same roster as the footer), so nobody has to hunt for a logo file.
 const PARTNER_LOGOS = [
   ['aznar.png', 'Aznar Shipping'], ['levelup.jpg', 'Level Up Talent Solutions'], ['travelbee.png', 'Travelbee'], ['bighotel.png', 'BIG Hotel'],
@@ -120,6 +129,9 @@ function fmtDate(v) {
 }
 function fmtT(v) { if (!v) return ''; let [h, m] = v.split(':').map(Number); const ap = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')} ${ap}`; }
 const fmtTime = (a, b) => [fmtT(a), fmtT(b)].filter(Boolean).join(' – ');
+const annDate = () => fmtDate(state.date) || (state.dTbc ? 'Date to be confirmed' : '');
+const annTime = () => { const t = fmtTime(state.t1, state.t2); return state.dTbc && state.date ? [t, 'to be confirmed'].filter(Boolean).join(' · ') : t; };
+const annVenue = () => { const v = (state.venue || '').trim(); return v ? (state.vTbc ? `${v} (proposed)` : v) : (state.vTbc ? 'Venue to be confirmed' : ''); };
 
 // Trim empty edges off a logo, and turn an all-white logo navy so it shows on the white plate.
 function prepLogo(img) {
@@ -213,7 +225,7 @@ function drawLeft(T, fs, g, draw) {
 
   y = drawPartners(T, x, y, g, draw, 540);
 
-  const d = fmtDate(state.date), t = fmtTime(state.t1, state.t2), v = (state.venue || '').trim(), a = (state.area || '').trim();
+  const d = annDate(), t = annTime(), v = annVenue(), a = (state.area || '').trim();
   if (d || t || v || a || (state.meet || '').trim()) {
     y += 26 * g; const y0 = y, bx = x + 28; y += 4;
     if (d) { F(800, 32); if (draw) { ctx.fillStyle = T.ink; txt(d, bx, y + 31, -.3); } y += 40; }
@@ -633,7 +645,7 @@ function draw1(t, x, y, col) { ctx.fillStyle = col; txt(t, x, y); return true; }
 const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mixHex = (a, b, t) => { const A = hex3(a), B = hex3(b); return A.map((v, i) => Math.round(v + (B[i] - v) * t)); };
 function posterInfo(T, x, y, w, draw) { // the white card: date, time, place, outfit
-  const d = fmtDate(state.date), t = fmtTime(state.t1, state.t2), v = (state.venue || '').trim(), a = (state.area || '').trim(), m = (state.meet || '').trim(), o = (state.outfit || '').trim();
+  const d = annDate(), t = annTime(), v = annVenue(), a = (state.area || '').trim(), m = (state.meet || '').trim(), o = (state.outfit || '').trim();
   if (!(d || t || v || a || m || o)) return 0;
   const pad = 26, tx = x + pad + 10, iw = w - pad * 2 - 10, rows = [];
   if (d) { F(800, 30); wrap(d, iw, -.3).forEach(l => rows.push(['d', l, 38])); }
@@ -753,6 +765,83 @@ function renderPoster(T) {
   }
 
   posterBlock(T, fs, g, top, true);
+  drawBandAndFooter(T);
+}
+
+/* ---------- third announcement layout: the picture fills the card, words over the lower half ---------- */
+const FULL = { sky: ['#0a4a80', '#7fdcdc'], teal: ['#1F4789', '#7fd4d4'], navy: ['#132f63', '#57BCBC'], black: ['#130F2D', '#35b4ee'] };
+function fullInfo(x, y, w, col, draw) { // when / where / outfit, side by side on glass
+  const d = annDate(), t = annTime(), v = annVenue(), a = (state.area || '').trim(), m = (state.meet || '').trim(), o = (state.outfit || '').trim();
+  const cols = [];
+  if (d || t) cols.push(['calendar', 'WHEN', d || t, d ? t.split(' · ') : [], 1.05]);
+  if (v || a || m) cols.push(['pin', 'WHERE', v || a || m, [v ? a : '', m && (v || a) ? 'Meet at ' + m : ''], 1.2]);
+  if (o) cols.push(['shirt', 'OUTFIT', o, [], .85]);
+  if (!cols.length) return 0;
+  const pad = 26, sum = cols.reduce((n, c) => n + c[4], 0), laid = []; let cx = x, h = 0;
+  for (const c of cols) {
+    const cw = w * c[4] / sum, iw = cw - pad * 2 - 58;
+    F(800, 25); const big_ = wrap(c[2], iw, -.2); F(500, 20); const small = c[3].filter(Boolean).flatMap(s => wrap(s, iw));
+    laid.push([c, cx, big_, small]); h = Math.max(h, 24 + big_.length * 31 + small.length * 27); cx += cw;
+  }
+  h += pad * 2 - 6;
+  if (draw) {
+    ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.13)'; rr(x, y, w, h, 22); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    laid.forEach(([c, lx, big_, small], i) => {
+      if (i) { ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fillRect(lx, y + 22, 1.5, h - 44); }
+      drawIcon(c[0], lx + pad - 4, y + pad, 42, col, 1.7);
+      const tx = lx + pad + 54; let ty = y + pad;
+      F(800, 13); ctx.fillStyle = col; txt(c[1], tx, ty + 11, 2.8); ty += 22;
+      F(800, 25); ctx.fillStyle = '#fff'; big_.forEach(l => { txt(l, tx, ty + 24, -.2); ty += 31; });
+      F(500, 20); ctx.fillStyle = 'rgba(255,255,255,.86)'; small.forEach(l => { txt(l, tx, ty + 20); ty += 27; });
+    });
+  }
+  return h;
+}
+function fullBlock(P, fs, g, top, draw) {
+  const x = 64, [scrim, acc] = P; let y = top;
+  const chip = (state.chip || '').toUpperCase().trim();
+  if (chip) { drawChip({ chipBg: '#fff', chipDot: '#0097D7', chipInk: scrim }, x, y, chip, draw); y += 42 + 20 * g; }
+  const k = (state.kicker || '').toUpperCase().trim();
+  if (k) { F(700, 19); if (draw) { ctx.fillStyle = 'rgba(255,255,255,.9)'; txt(k, x, y + 16, 3); } y += 19 + 10 * g; }
+  const L = [state.h1, state.h2].map(s => (s || '').trim()).filter(Boolean);
+  L.forEach((l, i) => { F(800, fs); if (draw) { ctx.fillStyle = i === 1 ? acc : '#fff'; txt(l, x - fs * .03, y + fs * .8, -.04 * fs); } y += fs * .97; });
+  const lead = (state.lead || '').trim();
+  if (lead) { y += 8 * g; F(500, 27); for (const l of wrap(lead, 880).slice(0, 3)) { if (draw) { ctx.fillStyle = 'rgba(255,255,255,.94)'; txt(l, x, y + 27); } y += 38; } }
+  const pts = String(state.pts || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 4);
+  if (pts.length) {
+    y += 14 * g; F(700, 22);
+    for (let i = 0; i < pts.length; i += 2) {
+      const pair = pts.slice(i, i + 2).map(p => wrap(p, pts.length > 1 ? 410 : 860).slice(0, 2));
+      pair.forEach((ls, j) => { if (!draw) return; const px = x + j * 484;
+        ctx.strokeStyle = acc; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(px + 2, y + 16); ctx.lineTo(px + 9, y + 23); ctx.lineTo(px + 22, y + 7); ctx.stroke();
+        ctx.fillStyle = '#fff'; ls.forEach((l, n) => txt(l, px + 38, y + 22 + n * 29)); });
+      y += Math.max(...pair.map(p => p.length)) * 29 + 8;
+    }
+  }
+  const yi = y + 22 * g, h = fullInfo(x, yi, 952, acc, draw); if (h) y = yi + h;
+  if (images.logos.length || (state.partners || '').trim()) y = drawPartners({ dark: true, label: 'rgba(255,255,255,.85)', divider: '#d6dee8', accent: acc }, x, y, Math.min(g, 1), draw, 952);
+  return y - top;
+}
+function renderFull(T) {
+  const P = FULL[state.theme] || FULL.black, BOT = 1034, MINTOP = 470;
+  F(800, 100);
+  const widest = Math.max(1, ...[state.h1, state.h2].map(s => (s || '').trim()).filter(Boolean).map(l => tw(l, -4)));
+  let fs = Math.min(150, Math.floor(100 * 950 / widest)), g = 1;
+  while (BOT - fullBlock(P, fs, g, 0, false) < MINTOP && fs > 72) fs -= 4;
+  while (BOT - fullBlock(P, fs, g, 0, false) < MINTOP && g > .3) g -= .1;
+  const top = Math.max(180, BOT - fullBlock(P, fs, g, 0, false));
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, CONTENT_BOTTOM); ctx.clip();
+  if (images.hero) cover(images.hero, 0, 0, W, CONTENT_BOTTOM, state.hx / 100, state.hy / 100, state.hz / 100);
+  else placeholder(0, 0, W, CONTENT_BOTTOM, 'Add your photo');
+  const c = hex3(P[0]), s0 = top - 130, sg = ctx.createLinearGradient(0, s0, 0, CONTENT_BOTTOM), at = v => Math.min(1, Math.max(0, (v - s0) / (CONTENT_BOTTOM - s0)));
+  sg.addColorStop(0, `rgba(${c},0)`); sg.addColorStop(at(top - 10), `rgba(${c},.30)`); sg.addColorStop(at(top + 90), `rgba(${c},.66)`); sg.addColorStop(at(top + 230), `rgba(${c},.86)`); sg.addColorStop(1, `rgba(${c},.95)`);
+  ctx.fillStyle = sg; ctx.fillRect(0, s0, W, CONTENT_BOTTOM - s0);
+  const veil = ctx.createLinearGradient(0, 0, 0, 230); veil.addColorStop(0, 'rgba(12,10,34,.72)'); veil.addColorStop(.5, 'rgba(12,10,34,.40)'); veil.addColorStop(1, 'rgba(12,10,34,0)');
+  ctx.fillStyle = veil; ctx.fillRect(0, 0, W, 230); ctx.restore();
+  if (assets.stripWhite) ctx.drawImage(assets.stripWhite, 64, 56, assets.stripWhite.width * 48 / assets.stripWhite.height, 48);
+  const tag = (state.tag || '').toUpperCase().trim();
+  if (tag) { F(800, 17); drawTag(T, W - 64 - (tw(tag, 2.4) + 32), 62); }
+  fullBlock(P, fs, g, top, true);
   drawBandAndFooter(T);
 }
 
@@ -1009,7 +1098,7 @@ function syncMini() {
   if (mini) { const m = mini.getContext('2d'); m.imageSmoothingQuality = 'high'; m.clearRect(0, 0, mini.width, mini.height); m.drawImage(cv, 0, 0, mini.width, mini.height); }
   if (big && peek && peek.open) big.getContext('2d').drawImage(cv, 0, 0);
 }
-function render() { renderCore(); syncMini(); if (window.Draft) Draft.soon(); }
+function render() { renderCore(); syncMini(); if (window.afterRender) afterRender(); if (window.Draft) Draft.soon(); }
 function renderCore() {
   const T = THEMES[state.theme] || THEMES.sky, recOn = !!state.recOn;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
@@ -1019,6 +1108,7 @@ function renderCore() {
     state.mode === 'recap' ? renderRecap(T) : renderBodm(T);
     if (!captionEdited) $('#cap').value = caption(); return;
   }
+  if (state.layout === 'full') { renderFull(T); if (!captionEdited) $('#cap').value = caption(); return; }
   if (state.layout === 'poster') { renderPoster(T); if (!captionEdited) $('#cap').value = caption(); return; }
 
   // background, dots and the colour column
@@ -1151,7 +1241,7 @@ function caption() {
   if (cpts.length) lines.push('', ...cpts.map(p => '✅ ' + p));
   if ((state.partners || '').trim()) lines.push('', `JCI Cebu, together with ${state.partners.trim()}, invites you to join us.`);
   lines.push('');
-  const d = fmtDate(state.date), t = fmtTime(state.t1, state.t2), place = [state.venue, state.area].map(s => (s || '').trim()).filter(Boolean).join(', ');
+  const d = annDate(), t = annTime(), place = [annVenue(), state.area].map(s => (s || '').trim()).filter(Boolean).join(', ');
   if (d) lines.push('📅 ' + d);
   if (t) lines.push('🕢 ' + t);
   if (place) lines.push('📍 ' + place);
@@ -1175,7 +1265,21 @@ function fillForm() {
   }
   syncNotes();
 }
-function syncNotes() { const n = $('#recNote'); if (n) n.hidden = state.layout !== 'poster'; }
+function syncNotes() { const n = $('#recNote'); if (n) n.hidden = state.layout !== 'poster'; const rf = $('#recSet'); if (rf) rf.classList.toggle('mute', state.layout === 'full'); drawScenes(); }
+// ready-made backgrounds: tap one instead of adding a photo
+function drawScenes() { document.querySelectorAll('.scenes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.scene === state.scene)); }
+async function useScene(name) {
+  const sc = SCENES.find(x => x[0] === name); if (!sc) return;
+  images.hero = await loadImg(`assets/scenes/${name}.jpg`); state.scene = name; state.hz = 100; state.hx = 50; state.hy = sc[2]; fillForm(); schedule();
+}
+function sceneButtons(box) {
+  for (const [key, label] of SCENES) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.scene = key; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<img src="assets/scenes/thumb-${key}.jpg" alt="" width="200" height="200" loading="lazy"><span>${label}</span>`;
+    b.onclick = () => useScene(key); box.append(b);
+  }
+}
+sceneButtons($('#scenes'));
 let raf = 0;
 const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
 form.addEventListener('input', e => {
@@ -1238,7 +1342,7 @@ $('#setFy').addEventListener('input', e => { const p = images.set[sel]; if (p) {
 $('#setZ').addEventListener('input', e => { const p = images.set[sel]; if (p) { p.z = Number(e.target.value); schedule(); } });
 $('#prevP').onclick = () => { if (images.set.length) selectPhoto((sel - 1 + images.set.length) % images.set.length); };
 $('#nextP').onclick = () => { if (images.set.length) selectPhoto((sel + 1) % images.set.length); };
-$('#heroIn').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { images.hero = shrink(await fileImg(f), 2200); state.hz = 100; state.hx = 50; state.hy = 40; fillForm(); schedule(); } });
+$('#heroIn').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { images.hero = shrink(await fileImg(f), 2200); state.scene = ''; state.hz = 100; state.hx = 50; state.hy = 40; fillForm(); schedule(); } });
 $('#recIn').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { images.rec = await fileImg(f); state.recOn = true; fillForm(); schedule(); } });
 $('#logoIn').addEventListener('change', async e => {
   for (const f of [...e.target.files]) { if (images.logos.length >= 3) { toast('Up to 3 logos'); break; } const im = await fileImg(f); images.logos.push({ src: im.src, draw: prepLogo(im) }); }
@@ -1460,7 +1564,7 @@ async function draftValue() {
 }
 async function restoreDraft(f) {
   const v = await Draft.get('app-' + f); if (!v || !v.state) return 0;
-  state = { ...v.state };
+  state = { ...(f === 'notice' ? NOTICE_BASE : BLANK), ...v.state };
   if (f === 'notice') images.nphoto = await Draft.imgOf(v.nphoto);
   else {
     images.hero = await Draft.imgOf(v.hero); images.rec = await Draft.imgOf(v.rec);
@@ -1487,6 +1591,7 @@ if (window.Draft) Draft.start(draftValue);
   // ?type=done opens on "Project done" (the photo set), ?type=recap on the single recap card, ?type=bodm on the BOD meeting attendance
   const t = (location.search.match(/[?&]type=(\w+)/) || [])[1];
   if (t === 'bodm') { state = loadMeeting(); fillForm(); applyMode(); drawRoster(); render(); return; }
+  if (await openShared()) return; // a link from a teammate, already filled in (guide.js)
   // a pubmat the member was making last time comes back first (draft.js)
   const df = t === 'notice' ? 'notice' : 'project', at = window.Draft ? await restoreDraft(df) : 0;
   if (at) { Draft.banner(at, 'app-' + df); return; }
@@ -1496,5 +1601,6 @@ if (window.Draft) Draft.start(draftValue);
   fillForm(); applyMode();
   await loadExample();
   // ?layout=poster opens the announcement on the big-photo layout
-  if (/[?&]layout=poster\b/.test(location.search) && state.mode === 'announce') { state.layout = 'poster'; fillForm(); render(); }
+  const lay = (location.search.match(/[?&]layout=(poster|full)\b/) || [])[1];
+  if (lay && state.mode === 'announce') { state.layout = lay; fillForm(); render(); }
 })();
