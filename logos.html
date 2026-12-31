@@ -56,7 +56,7 @@ footer{padding:32px 0 40px;color:var(--mute);font-size:13px}
     <ul>
       <li>Use white logos on dark or photo backgrounds, and the colour or black ones on light backgrounds.</li>
       <li>Don't stretch, recolour or redraw a logo. Leave space around it.</li>
-      <li>On pubmats, logos sit top left. The 2027 line-up order is JCI Philippines · JCI Cebu · Champion Genuine Impact | El Vinta · SALAMAT.</li>
+      <li>On pubmats, logos sit top left. The 2027 line-up order is JCI Philippines · JCI Cebu · Champion Genuine Impact · 4CTIVATED | El Vinta · SALAMAT.</li>
       <li>Partner logos never go inside that line-up. They get their own strip along the bottom, under “In partnership with”, all the same height. See <a href="#placement" style="color:var(--teal);font-weight:700">where the logos go</a> below.</li>
       <li>The old blue flame “79” logo and the 2026 DARE logos are retired. Don't use them on anything new.</li>
     </ul>
@@ -73,7 +73,7 @@ footer{padding:32px 0 40px;color:var(--mute);font-size:13px}
 </div>
 <script>
 (async () => {
-  const items = await fetch('logos/logos.json?v=4').then(r => r.json());
+  const items = await fetch('logos/logos.json?v=5').then(r => r.json());
   const list = document.getElementById('list'), groups = new Map();
   for (const it of items) { if (!groups.has(it.group)) groups.set(it.group, []); groups.get(it.group).push(it); }
   for (const [g, arr] of groups) {

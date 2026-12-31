@@ -596,7 +596,8 @@ function renderPhoto(i) {
   // area pill
   const pill = (state.pill || '').trim();
   if (pill) {
-    F(600, 27); const maxW = W - 52 - bw - 40 - 52; let t = pill;
+    const maxW = W - 52 - bw - 40 - 52; let t = pill;
+    for (const fs of [27, 25, 23]) { F(600, fs); if (tw(t) + 64 <= maxW) break; }   // the line-up beside it is wider since 4CTIVATED joined
     while (tw(t) + 64 > maxW && t.length > 3) t = t.slice(0, -2) + '…';
     const pw = tw(t) + 64, ph2 = 62, px = 52, py = PH - 46 - ph2 - (bh - ph2) / 2;
     ctx.fillStyle = 'rgba(8,24,60,.28)'; rr(px, py, pw, ph2, ph2 / 2); ctx.fill();
@@ -1585,7 +1586,7 @@ if (window.Draft) Draft.start(draftValue);
 (async () => {
   try { await Promise.all([500, 600, 700, 800, 400].map(w => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`))); } catch {}
   [assets.stripNavy, assets.stripWhite, assets.footer, assets.frameTop, assets.frameBot] = await Promise.all(
-    ['assets/logo-lineup-2027-navy.png', 'assets/logo-lineup-2027-white.png', 'assets/partner-footer.png?v=0df210fe', 'assets/frame-top-white.png', 'assets/frame-bottom-white.png'].map(s => loadImg(s).catch(() => null)));
+    ['assets/logo-lineup-2027-navy.png?v=4ctv', 'assets/logo-lineup-2027-white.png?v=4ctv', 'assets/partner-footer.png?v=0df210fe', 'assets/frame-top-white.png?v=4ctv', 'assets/frame-bottom-white.png?v=4ctv'].map(s => loadImg(s).catch(() => null)));
   await Promise.all(roster.map(loadFace));
   drawRoster();
   // ?type=done opens on "Project done" (the photo set), ?type=recap on the single recap card, ?type=bodm on the BOD meeting attendance

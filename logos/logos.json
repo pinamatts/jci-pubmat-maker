@@ -270,21 +270,84 @@
   "h": 600
  },
  {
+  "group": "4CTIVATED \u00b7 Area 4 theme",
+  "title": "4CTIVATED (colour, for white or light backgrounds)",
+  "file": "4CTIVATED-colour.png",
+  "thumb": "thumb-4CTIVATED-colour.png",
+  "on": "light",
+  "w": 2400,
+  "h": 710
+ },
+ {
+  "group": "4CTIVATED \u00b7 Area 4 theme",
+  "title": "4CTIVATED in JCI colours (navy and yellow, flat)",
+  "file": "4CTIVATED-JCI-colours.png",
+  "thumb": "thumb-4CTIVATED-JCI-colours.png",
+  "on": "light",
+  "w": 2400,
+  "h": 710
+ },
+ {
+  "group": "4CTIVATED \u00b7 Area 4 theme",
+  "title": "4CTIVATED (black)",
+  "file": "4CTIVATED-black.png",
+  "thumb": "thumb-4CTIVATED-black.png",
+  "on": "light",
+  "w": 2400,
+  "h": 707
+ },
+ {
+  "group": "4CTIVATED \u00b7 Area 4 theme",
+  "title": "4CTIVATED (JCI Blue)",
+  "file": "4CTIVATED-JCI-blue.png",
+  "thumb": "thumb-4CTIVATED-JCI-blue.png",
+  "on": "light",
+  "w": 2400,
+  "h": 707
+ },
+ {
+  "group": "4CTIVATED \u00b7 Area 4 theme",
+  "title": "4CTIVATED (navy)",
+  "file": "4CTIVATED-navy.png",
+  "thumb": "thumb-4CTIVATED-navy.png",
+  "on": "light",
+  "w": 2400,
+  "h": 707
+ },
+ {
+  "group": "4CTIVATED \u00b7 Area 4 theme",
+  "title": "4CTIVATED (white, for dark backgrounds)",
+  "file": "4CTIVATED-white.png",
+  "thumb": "thumb-4CTIVATED-white.png",
+  "on": "dark",
+  "w": 2400,
+  "h": 707
+ },
+ {
+  "group": "4CTIVATED \u00b7 Area 4 theme",
+  "title": "4CTIVATED (white and yellow, for dark backgrounds)",
+  "file": "4CTIVATED-JCI-colours-for-dark.png",
+  "thumb": "thumb-4CTIVATED-JCI-colours-for-dark.png",
+  "on": "dark",
+  "w": 2400,
+  "h": 710
+ },
+ {
   "group": "2027 logo line-up",
-  "title": "2027 line-up, all five (white)",
+  "title": "2027 line-up, all six (white)",
   "file": "Logo-line-up-2027-white.png",
   "thumb": "thumb-Logo-line-up-2027-white.png",
   "on": "dark",
-  "w": 1586,
+  "w": 2221,
   "h": 240
  },
  {
   "group": "2027 logo line-up",
-  "title": "2027 line-up, all five (black)",
+  "title": "2027 line-up, all six (black)",
   "file": "Logo-line-up-2027-black.png",
   "thumb": "thumb-Logo-line-up-2027-black.png",
   "on": "light",
-  "w": 1586,
+  "w": 2221,
   "h": 240
  },
  {
