@@ -70,6 +70,66 @@
   "svg": "SALAMAT-Chartered-1948.svg"
  },
  {
+  "group": "SALAMAT Ripple \u00b7 new for 2027",
+  "title": "SALAMAT Ripple, 79th Year 2027 (colour)",
+  "file": "SALAMAT-Ripple-79th-Year-2027-colour.png",
+  "thumb": "thumb-SALAMAT-Ripple-79th-Year-2027-colour.png",
+  "on": "light",
+  "w": 1818,
+  "h": 2400,
+  "svg": "SALAMAT-Ripple-79th-Year-2027-colour.svg"
+ },
+ {
+  "group": "SALAMAT Ripple \u00b7 new for 2027",
+  "title": "SALAMAT Ripple, 79th Year 2027 (for navy backgrounds)",
+  "file": "SALAMAT-Ripple-79th-Year-2027-for-navy.png",
+  "thumb": "thumb-SALAMAT-Ripple-79th-Year-2027-for-navy.png",
+  "on": "dark",
+  "w": 1818,
+  "h": 2400,
+  "svg": "SALAMAT-Ripple-79th-Year-2027-for-navy.svg"
+ },
+ {
+  "group": "SALAMAT Ripple \u00b7 new for 2027",
+  "title": "SALAMAT Ripple, 79th Year 2027 (for black backgrounds)",
+  "file": "SALAMAT-Ripple-79th-Year-2027-for-black.png",
+  "thumb": "thumb-SALAMAT-Ripple-79th-Year-2027-for-black.png",
+  "on": "black",
+  "w": 1818,
+  "h": 2400,
+  "svg": "SALAMAT-Ripple-79th-Year-2027-for-black.svg"
+ },
+ {
+  "group": "SALAMAT Ripple \u00b7 new for 2027",
+  "title": "SALAMAT Ripple logo (colour)",
+  "file": "SALAMAT-Ripple-logo-colour.png",
+  "thumb": "thumb-SALAMAT-Ripple-logo-colour.png",
+  "on": "light",
+  "w": 2273,
+  "h": 2400,
+  "svg": "SALAMAT-Ripple-logo-colour.svg"
+ },
+ {
+  "group": "SALAMAT Ripple \u00b7 new for 2027",
+  "title": "SALAMAT Ripple logo (for navy backgrounds)",
+  "file": "SALAMAT-Ripple-logo-for-navy.png",
+  "thumb": "thumb-SALAMAT-Ripple-logo-for-navy.png",
+  "on": "dark",
+  "w": 2273,
+  "h": 2400,
+  "svg": "SALAMAT-Ripple-logo-for-navy.svg"
+ },
+ {
+  "group": "SALAMAT Ripple \u00b7 new for 2027",
+  "title": "SALAMAT Ripple logo (for black backgrounds)",
+  "file": "SALAMAT-Ripple-logo-for-black.png",
+  "thumb": "thumb-SALAMAT-Ripple-logo-for-black.png",
+  "on": "black",
+  "w": 2273,
+  "h": 2400,
+  "svg": "SALAMAT-Ripple-logo-for-black.svg"
+ },
+ {
   "group": "79th Induction and Turnover",
   "title": "Gold 79 (for dark navy backgrounds)",
   "file": "Gold-79.png",
