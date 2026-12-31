@@ -89,7 +89,7 @@ details{border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
 summary{cursor:pointer;font-weight:700;min-height:28px}
 .starts{display:flex;flex-wrap:wrap;gap:8px}
 .starts button{padding:8px 12px;min-height:40px;font-size:14px;border-radius:999px}
-.begin{display:grid;gap:10px;margin:16px 0 0;grid-template-columns:1fr 1fr;max-width:640px}
+.begin{display:grid;gap:10px;margin:16px 0 0;grid-template-columns:repeat(3,1fr);max-width:960px}
 .go{flex-direction:column;align-items:flex-start;gap:2px;padding:14px 18px;text-align:left}
 .go b{font-size:18px;letter-spacing:-.01em} .go small{font-weight:500;font-size:13.5px;color:var(--mute)} .go.primary{background:#0079b0;border-color:#0079b0} .go.primary small{color:#fff}
 .more{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px} .more a{color:#bcd3f2;font-weight:600;font-size:14.5px;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
@@ -103,6 +103,10 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .ready.ok{border-color:#2f7f7f} .ready.ok b{color:#8fdede}
 dialog.gd{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(620px,100vw);max-width:100vw;max-height:min(860px,100dvh);border-radius:20px;overflow:hidden}
 dialog.gd::backdrop{background:rgba(4,8,22,.78)}
+dialog.lgd{width:min(1000px,100vw);--lg-min:158px;--lg-h:118px;overscroll-behavior:contain}
+dialog.lgd::backdrop{overflow:hidden;overscroll-behavior:contain}
+.lgd .gh{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding-bottom:12px} .lgd .gh h2{margin:0;font-size:21px;letter-spacing:-.01em} .lgd .gh span{grid-column:1/-1;grid-row:2} .lgd .gh button{grid-column:2;grid-row:1;margin:0}
+.lgd .gb{display:block} .lgd .gf{flex-wrap:wrap} .lgd .gf a.btn{text-decoration:none;font-size:14.5px;justify-content:center;flex:1 1 auto}
 dialog.gd[open]{display:flex;flex-direction:column}
 .gh{display:flex;align-items:center;gap:12px;padding:12px 12px 10px 20px} .gh progress{flex:1;height:6px;border:0;border-radius:6px;overflow:hidden;background:var(--panel2)} .gh progress::-webkit-progress-bar{background:var(--panel2)} .gh progress::-webkit-progress-value{background:var(--teal)} .gh progress::-moz-progress-bar{background:var(--teal)}
 .gh span{font-size:13.5px;color:var(--mute);font-weight:600} .gh button{margin-left:auto;min-width:44px;justify-content:center;background:none;border-color:transparent;font-size:20px}
@@ -114,7 +118,7 @@ dialog.gd[open]{display:flex;flex-direction:column}
 .looks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px} .looks button{flex-direction:column;gap:6px;padding:6px 6px 8px;font-size:12.5px;border-width:2px} .looks canvas{width:100%;height:auto;aspect-ratio:4/5;border-radius:7px;display:block;background:#fff}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px} .choice label{display:block;cursor:pointer} .choice input{position:absolute;opacity:0} .choice span{display:block;border:2px solid var(--line);border-radius:12px;background:var(--panel2);padding:11px 13px;height:100%} .choice b{display:block} .choice small{display:block} .choice input:checked+span{border-color:var(--yellow);background:#1d2f5e} .choice input:focus-visible+span{outline:3px solid var(--yellow);outline-offset:2px}
 .found{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel)} .found li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line)} .found li:first-child{border-top:0} .found span{color:var(--mute);font-size:14px} .found .no{color:#f2cf5b;font-weight:600}
-@media (max-width:640px){dialog.gd{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0} .go{padding:12px 14px} .go b{font-size:16px} .go small{font-size:12.5px} .gb h2{font-size:23px} .kinds{grid-template-columns:1fr 1fr} .looks{gap:8px}}
+@media (max-width:640px){.begin{grid-template-columns:1fr 1fr} #gLogos{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:10px} dialog.gd{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0} .go{padding:12px 14px} .go b{font-size:16px} .go small{font-size:12.5px} .gb h2{font-size:23px} .kinds{grid-template-columns:1fr 1fr} .looks{gap:8px}}
 /* phone: a bar that keeps the pubmat and Download in reach while you fill in the form */
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .icons label{display:block;cursor:pointer}
@@ -151,8 +155,9 @@ dialog#peek .actions{justify-content:center}
   <div class="begin">
     <button type="button" class="primary go" id="gStart"><b>Help me make it</b><small>6 quick questions, no design needed</small></button>
     <button type="button" class="go" id="gPaste"><b>Paste my details</b><small>from your GC message or proposal</small></button>
+    <button type="button" class="go" id="gLogos"><b>Get a logo</b><small>copy it, or download the PNG</small></button>
   </div>
-  <nav class="more" aria-label="Other makers"><a href="logos.html">2027 logos</a><a href="induction.html">Induction maker</a><a href="story.html">Story maker</a></nav>
+  <nav class="more" aria-label="Other makers"><a href="logos.html">Logos page and guide</a><a href="induction.html">Induction maker</a><a href="story.html">Story maker</a></nav>
 </header>
 <main>
   <section class="preview" aria-label="Preview">
@@ -412,11 +417,29 @@ dialog#peek .actions{justify-content:center}
   <div class="gb" id="gB"></div>
   <div class="gf"><button type="button" id="gBack">Back</button><button type="button" class="primary" id="gNext">Next</button></div>
 </dialog>
+<dialog class="gd lgd" id="logosDlg" aria-labelledby="lgT" closedby="any">
+  <div class="gh"><h2 id="lgT">2027 logos</h2><span>Tap a logo to copy it, or download the PNG. Backgrounds are clear.</span><button type="button" id="lgX" aria-label="Close">✕</button></div>
+  <div class="gb" id="lgB"></div>
+  <div class="gf"><a class="btn" href="logos/JCI-Cebu-2027-logos.zip" download>⬇ All logos (.zip)</a><a class="btn" href="logos.html#placement">Where the logos go</a></div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="save.js?v=1"></script>
-<script src="draft.js?v=1"></script>
+<script src="save.js?v=2"></script>
+<script src="draft.js?v=2"></script>
+<script src="logos.js?v=1"></script>
 <script src="guide.js?v=2"></script>
 <script src="app.js?v=guide1"></script>
+<script>
+// Logos sheet: the same shelf as logos.html, opened without leaving the pubmat. index.html#logos opens it straight away.
+(() => {
+  const d = document.getElementById('logosDlg'), b = document.getElementById('gLogos'); let drawn = false;
+  const open = () => { if (!drawn) { drawn = true; LogoShelf.mount(document.getElementById('lgB'), { level: 3, jump: true }); } if (!d.open) d.showModal(); };
+  b.onclick = open; document.getElementById('lgX').onclick = () => d.close();
+  if (!('closedBy' in HTMLDialogElement.prototype)) d.addEventListener('click', e => { if (e.target === d) d.close(); }); // Safari: tap outside to close
+  d.addEventListener('close', () => { if (location.hash === '#logos') history.replaceState(null, '', location.pathname + location.search); b.focus({ preventScroll: true }); });
+  if (location.hash === '#logos') open();
+  addEventListener('hashchange', () => { if (location.hash === '#logos') open(); });
+})();
+</script>
 </body>
 </html>

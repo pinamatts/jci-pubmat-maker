@@ -69,7 +69,7 @@ dialog.ps::backdrop{background:rgba(0,0,0,.8)}
   async function anchorAll(files) { for (const f of files) { anchor(f); await new Promise(r => setTimeout(r, 450)); } }
 
   let dlg;
-  async function sheet(files, toast) {
+  async function sheet(files, toast, o = {}) {
     if (dlg) dlg.remove();
     dlg = document.createElement('dialog'); dlg.className = 'ps'; dlg.setAttribute('aria-label', 'Save to your phone');
     const n = files.length, one = n === 1, it = one ? 'it' : 'each one';
@@ -81,7 +81,7 @@ dialog.ps::backdrop{background:rgba(0,0,0,.8)}
       btns = `<a class="btn go" href="${outLink()}">Open in ${BROWSER}</a>`;
     } else if (IOS) {
       lead = canShare ? `<p>Tap <b>Save to Photos</b>, then <b>Save Image${one ? '' : 's'}</b> on the next screen.</p>`
-        : `<p>Press and hold the picture${one ? '' : 's'} below and tap <b>Save to Photos</b>.</p>`;
+        : `<p>Press and hold the picture${one ? '' : 's'} below and tap <b>Save to Photos</b>${o.what ? ' or <b>Copy</b>' : ''}.</p>`;
       if (canShare) btns = `<button class="go" type="button" data-do="share">Save to Photos</button>`;
     } else {
       lead = `<p>Tap <b>Save to Gallery</b>. You'll find ${one ? 'it' : 'them'} in Gallery, in the <b>Download</b> album.</p>`;
@@ -89,10 +89,10 @@ dialog.ps::backdrop{background:rgba(0,0,0,.8)}
         (canShare ? `<button type="button" data-do="share">Send to the Photos app</button>` : '');
     }
     dlg.innerHTML = `<div class="ps-in">
-      <h2>Save ${one ? 'your pubmat' : `your ${n} photos`}</h2>${lead}
+      <h2>Save ${one ? (o.what || 'your pubmat') : `your ${n} photos`}</h2>${lead}
       <div class="btns">${btns}</div>
-      <div class="imgs${one ? '' : ' many'}">${urls.map((u, i) => `<img src="${u}" alt="${files[i].name}">`).join('')}</div>
-      ${INAPP || !btns ? '' : `<p class="step">Or press and hold ${one ? 'the picture' : it} and tap ${IOS ? '<b>Save to Photos</b>' : '<b>Download image</b>'}.</p>`}
+      <div class="imgs${one ? '' : ' many'}">${urls.map((u, i) => `<img src="${u}" alt="${files[i].name}"${o.bg ? ` style="background:${o.bg}"` : ''}>`).join('')}</div>
+      ${INAPP || !btns ? '' : `<p class="step">Or press and hold ${one ? 'the picture' : it} and tap ${IOS ? '<b>Save to Photos</b>' : '<b>Download image</b>'}${o.what ? ' or <b>Copy</b>' : ''}.</p>`}
       <div class="btns"><button type="button" data-do="close">Done</button></div></div>`;
     dlg.addEventListener('click', async e => {
       const d = e.target.closest('[data-do]')?.dataset.do;
@@ -103,10 +103,12 @@ dialog.ps::backdrop{background:rgba(0,0,0,.8)}
     document.body.append(dlg); dlg.showModal();
   }
 
-  async function save(files, toast) {
+  // o (optional): { what: 'this logo' } names the thing in the sheet, { keep: true } leaves the dialog behind it open,
+  // { bg: '#0b1a3a' } is the colour shown behind a see-through picture (a white logo is invisible on white)
+  async function save(files, toast, o = {}) {
     if (!PHONE) { await anchorAll(files); toast && toast(files.length > 1 ? `Downloaded ${files.length} photos` : 'Downloaded'); return; }
-    const open = document.querySelector('dialog[open]:not(.ps)'); if (open) open.close();
-    await sheet(files, toast);
+    const open = document.querySelector('dialog[open]:not(.ps)'); if (open && !o.keep) open.close();
+    await sheet(files, toast, o);
   }
   window.PhoneSave = { save, IOS, ANDROID, PHONE, INAPP };
 })();

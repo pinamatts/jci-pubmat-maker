@@ -64,7 +64,7 @@
   }
   const soon = () => { if (!touched || off) return; clearTimeout(t); t = setTimeout(run, 500); };
   const now = () => { clearTimeout(t); run(); };
-  function touch(e) { if (!e.isTrusted || off || (e.target.closest && e.target.closest('.dr-bar'))) return; touched = true; soon(); }
+  function touch(e) { if (!e.isTrusted || off || (e.target.closest && e.target.closest('.dr-bar, .lgd, #gLogos'))) return; /* the Logos sheet is not part of the pubmat */ touched = true; soon(); }
   ['input', 'change'].forEach(n => document.addEventListener(n, touch, true));
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button, label, input, select')) touch(e); }, true);
   addEventListener('pagehide', () => { if (touched) now(); });
