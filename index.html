@@ -26,6 +26,7 @@ button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12p
 button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .note{color:var(--mute);font-size:14px;margin:10px 0 0}
+.note.filed{color:var(--ink,inherit);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px} .note.filed a{font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
 form{display:grid;gap:16px}
 fieldset{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px;display:grid;gap:12px}
 legend{font-weight:800;padding:0 6px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--teal)}
@@ -171,6 +172,7 @@ dialog#peek .actions{justify-content:center}
       <button id="copyLink" type="button">Copy link for my co-chair</button>
     </div>
     <div class="ready" id="ready" aria-live="polite"></div>
+    <p class="note filed" data-only="photos recap" hidden>Posted already? <a id="fileReport" href="https://jcicebu-bulletin.netlify.app/#report" target="_blank" rel="noopener">File the 2-minute report</a> so this project counts in the chapter's numbers for the year.</p>
     <p class="note">1080 × 1350, ready for Facebook and Instagram. Photos stay on your phone; nothing is uploaded.</p>
   </section>
 
@@ -428,7 +430,7 @@ dialog#peek .actions{justify-content:center}
 <script src="draft.js?v=2"></script>
 <script src="logos.js?v=1"></script>
 <script src="guide.js?v=2"></script>
-<script src="app.js?v=guide1"></script>
+<script src="app.js?v=report1"></script>
 <script>
 // Logos sheet: the same shelf as logos.html, opened without leaving the pubmat. index.html#logos opens it straight away.
 (() => {

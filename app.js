@@ -1304,6 +1304,16 @@ function applyMode() {
   history.replaceState(null, '', u);
   syncQrNote();
 }
+// "Project done" and the recap card: carry the project's name, date and place into the Bulletin's report form
+// (its keeper.js reads rt, rd, rv and rk). A reminder only: the maker has no sign-in, so it cannot check that a report was filed.
+$('#fileReport').addEventListener('click', e => {
+  const u = new URL('https://jcicebu-bulletin.netlify.app/');
+  const t = (state.mode === 'photos' ? state.pname : [state.h1, state.h2].filter(Boolean).join(' ')) || '';
+  if (t.trim()) u.searchParams.set('rt', t.trim());
+  if (/^\d{4}-\d{2}-\d{2}$/.test(state.date || '')) u.searchParams.set('rd', state.date);
+  const v = [state.venue, state.area].filter(Boolean).join(', '); if (v) u.searchParams.set('rv', v);
+  u.hash = 'report'; e.currentTarget.href = u.href;
+});
 function setMode(m) {
   if (m === state.mode) return;
   const ff = fam(state.mode), ft = fam(m);
